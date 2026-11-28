@@ -2,6 +2,9 @@ package com.eventsphere.filter;
 
 import com.eventsphere.dao.LoginTokenDAO;
 import com.eventsphere.model.User;
+import com.eventsphere.security.AuthSecurityConfig;
+import com.eventsphere.security.CredentialVersionService;
+import com.eventsphere.security.IdentifierNormalizer;
 import com.eventsphere.util.TokenUtil;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -39,12 +42,17 @@ public class RememberMeFilter implements Filter {
                     LoginTokenDAO.RememberedLogin login = new LoginTokenDAO().consume(TokenUtil.sha256(rawToken));
                     if (login != null) {
                         HttpSession fresh = httpRequest.getSession(true);
+                        httpRequest.changeSessionId();
                         User user = login.user;
                         fresh.setAttribute("user", user);
                         fresh.setAttribute("userId", user.getId());
                         fresh.setAttribute("userEmail", user.getEmail());
                         fresh.setAttribute("userName", user.getFullName());
                         fresh.setAttribute("userRole", user.getRole());
+                        fresh.setAttribute(CredentialVersionService.SESSION_ATTRIBUTE,
+                                CredentialVersionService.instance().current(
+                                        new IdentifierNormalizer(AuthSecurityConfig.instance().hmacSecret())
+                                                .accountKey(user.getEmail(), user.getRole())));
                     }
                     break;
                 }

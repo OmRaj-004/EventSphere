@@ -48,36 +48,40 @@ public class AdminVenueServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         Object adminId = request.getSession(false) == null ? null : request.getSession(false).getAttribute("userId");
         String action = request.getParameter("action");
-        try {
-            int id = Integer.parseInt(request.getParameter("id"));
-            Venue existing = venueDAO.getVenueById(id);
-            boolean override = existing != null && existing.getHostId() != null;
-            if ("delete".equals(action) && venueDAO.deleteVenue(id)) {
-                new AuditDAO().log(adminId instanceof Integer ? (Integer) adminId : null, "ADMIN",
-                        "VENUE_DELETE", "venue", id, override ? "Admin override on host-owned venue" : null);
-            }
-            if ("save".equals(action)) {
-                Venue updated = readVenue(request, id);
-                if (existing != null) {
-                    updated.setHostId(existing.getHostId());
-                }
-                if (venueDAO.updateVenue(updated)) {
+        String idParam = request.getParameter("id");
+        boolean hasId = idParam != null && !idParam.isBlank();
+        if (hasId) {
+            try {
+                int id = Integer.parseInt(idParam.trim());
+                Venue existing = venueDAO.getVenueById(id);
+                boolean override = existing != null && existing.getHostId() != null;
+                if ("delete".equals(action) && venueDAO.deleteVenue(id)) {
                     new AuditDAO().log(adminId instanceof Integer ? (Integer) adminId : null, "ADMIN",
-                            "VENUE_UPDATE", "venue", id, override ? "Admin override on host-owned venue: " + updated.getName() : updated.getName());
-                }
-            }
-        } catch (NumberFormatException | NullPointerException | ServletException exception) {
-            if ("save".equals(action)) {
-                try {
-                    Venue created = readVenue(request, 0);
-                    if (venueDAO.addVenue(created)) {
-                        new AuditDAO().log(adminId instanceof Integer ? (Integer) adminId : null, "ADMIN",
-                                "VENUE_CREATE", "venue", created.getId(), created.getName());
+                            "VENUE_DELETE", "venue", id, override ? "Admin override on host-owned venue" : null);
+                } else if ("save".equals(action)) {
+                    Venue updated = readVenue(request, id);
+                    if (existing != null) {
+                        updated.setHostId(existing.getHostId());
                     }
-                } catch (NumberFormatException | NullPointerException | ServletException ignored) {
-                    response.sendError(HttpServletResponse.SC_BAD_REQUEST);
-                    return;
+                    if (venueDAO.updateVenue(updated)) {
+                        new AuditDAO().log(adminId instanceof Integer ? (Integer) adminId : null, "ADMIN",
+                                "VENUE_UPDATE", "venue", id, override ? "Admin override on host-owned venue: " + updated.getName() : updated.getName());
+                    }
                 }
+            } catch (NumberFormatException | NullPointerException | ServletException exception) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
+            }
+        } else if ("save".equals(action)) {
+            try {
+                Venue created = readVenue(request, 0);
+                if (venueDAO.addVenue(created)) {
+                    new AuditDAO().log(adminId instanceof Integer ? (Integer) adminId : null, "ADMIN",
+                            "VENUE_CREATE", "venue", created.getId(), created.getName());
+                }
+            } catch (NumberFormatException | NullPointerException | ServletException exception) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                return;
             }
         }
         response.sendRedirect(request.getContextPath() + "/admin/venues.jsp");

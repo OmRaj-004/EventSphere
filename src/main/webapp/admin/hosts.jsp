@@ -40,7 +40,7 @@ UserDAO userDAO = new UserDAO();
                     <a href="${pageContext.request.contextPath}/admin/analytics.jsp" class="btn btn-outline">
                         Analytics
                     </a>
-                    <form action="${pageContext.request.contextPath}/logout" method="post" class="nav-logout-form">
+                    <form action="${pageContext.request.contextPath}/logout" method="post" class="nav-logout-form"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                         <button type="submit" class="btn btn-primary">
                             Logout
                         </button>
@@ -76,7 +76,7 @@ UserDAO userDAO = new UserDAO();
                     <h2 class="panel-title">
                         Create host
                     </h2>
-                    <form method="post" action="${pageContext.request.contextPath}/admin/hosts">
+                    <form method="post" action="${pageContext.request.contextPath}/admin/hosts"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                         <input type="hidden" name="action" value="create">
                         <div class="form-group">
                             <label for="fullName">
@@ -146,6 +146,7 @@ UserDAO userDAO = new UserDAO();
                                             </td>
                                             <td>
                                                 <form method="post" action="${pageContext.request.contextPath}/admin/hosts" onsubmit="return confirmAction('Remove this host? Their venues stay listed.')" class="inline-form">
+                                                    <input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                                     <input type="hidden" name="action" value="delete">
                                                     <input type="hidden" name="id" value="<%= h.getId() %>">
                                                     <button class="btn btn-danger btn-sm" type="submit">

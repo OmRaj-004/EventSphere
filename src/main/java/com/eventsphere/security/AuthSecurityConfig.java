@@ -34,6 +34,44 @@ public final class AuthSecurityConfig {
     private final int globalWindowSeconds;
     private final int maxParameterLength;
     private final long maxBodyBytes;
+    private final boolean redisEnabled;
+    private final String redisHost;
+    private final int redisPort;
+    private final String redisPassword;
+    private final String redisKeyPrefix;
+    private final int redisPoolMaxTotal;
+    private final int redisPoolMinIdle;
+    private final int redisConnectTimeoutMillis;
+    private final int redisSocketTimeoutMillis;
+    private final boolean riskEngineEnabled;
+    private final int weightIpRate;
+    private final int weightAccountFailure;
+    private final int weightSubnetFailure;
+    private final int weightEdgeSignal;
+    private final int weightCaptchaFailure;
+    private final int weightTrustedDevice;
+    private final int moderateThreshold;
+    private final int highThreshold;
+    private final int veryHighThreshold;
+    private final String veryHighAction;
+    private final double moderateTightenFactor;
+    private final double ipAnomalyRatio;
+    private final int subnetFailureLimit;
+    private final int subnetFailureWindowSeconds;
+    private final int captchaFailureLimit;
+    private final int captchaFailureWindowSeconds;
+    private final String turnstileMode;
+    private final String turnstileSiteKey;
+    private final String turnstileSecretKey;
+    private final List<String> turnstileHostnames;
+    private final String turnstileAction;
+    private final String turnstileVerifyUrl;
+    private final int turnstileConnectTimeoutMillis;
+    private final int turnstileRequestTimeoutMillis;
+    private final int turnstileTokenTtlSeconds;
+    private final boolean securityEventsEnabled;
+    private final int securityEventQueueSize;
+    private final int securityEventRetentionDays;
     private final List<String> missingMandatorySettings;
 
     public static AuthSecurityConfig instance() {
@@ -58,7 +96,6 @@ public final class AuthSecurityConfig {
         } else {
             this.hmacSecret = secret;
         }
-        this.missingMandatorySettings = List.copyOf(missing);
 
         this.rateLimitEnabled = !"false".equalsIgnoreCase(
                 value(env, "EVENTSPHERE_AUTH_RATE_LIMIT_ENABLED", "true"));
@@ -98,6 +135,72 @@ public final class AuthSecurityConfig {
         this.globalWindowSeconds = intValue(env, "EVENTSPHERE_AUTH_GLOBAL_WINDOW_SECONDS", 600, 1);
         this.maxParameterLength = intValue(env, "EVENTSPHERE_AUTH_MAX_PARAMETER_LENGTH", 4096, 1);
         this.maxBodyBytes = longValue(env, "EVENTSPHERE_AUTH_MAX_BODY_BYTES", 16384L, 1L);
+
+        this.redisEnabled = "true".equalsIgnoreCase(value(env, "EVENTSPHERE_REDIS_ENABLED", "false"));
+        String redisHostSetting = env.apply("EVENTSPHERE_REDIS_HOST");
+        this.redisHost = redisHostSetting == null || redisHostSetting.isBlank()
+                ? "localhost" : redisHostSetting.trim();
+        if (this.redisEnabled && this.profile == Profile.PROD
+                && (redisHostSetting == null || redisHostSetting.isBlank())) {
+            missing.add("EVENTSPHERE_REDIS_HOST");
+        }
+        this.redisPort = intValue(env, "EVENTSPHERE_REDIS_PORT", 6379, 1);
+        this.redisPassword = value(env, "EVENTSPHERE_REDIS_PASSWORD", "");
+        this.redisKeyPrefix = value(env, "EVENTSPHERE_REDIS_KEY_PREFIX", "eventsphere:auth");
+        this.redisPoolMaxTotal = intValue(env, "EVENTSPHERE_REDIS_POOL_MAX_TOTAL", 16, 1);
+        this.redisPoolMinIdle = intValue(env, "EVENTSPHERE_REDIS_POOL_MIN_IDLE", 2, 0);
+        this.redisConnectTimeoutMillis = intValue(env, "EVENTSPHERE_REDIS_CONNECT_TIMEOUT_MS", 2000, 1);
+        this.redisSocketTimeoutMillis = intValue(env, "EVENTSPHERE_REDIS_SOCKET_TIMEOUT_MS", 2000, 1);
+
+        this.riskEngineEnabled = !"false".equalsIgnoreCase(
+                value(env, "EVENTSPHERE_AUTH_RISK_ENGINE_ENABLED", "true"));
+        this.weightIpRate = intValue(env, "EVENTSPHERE_RISK_WEIGHT_IP_RATE", 25, -100);
+        this.weightAccountFailure = intValue(env, "EVENTSPHERE_RISK_WEIGHT_ACCOUNT_FAILURE", 25, -100);
+        this.weightSubnetFailure = intValue(env, "EVENTSPHERE_RISK_WEIGHT_SUBNET_FAILURE", 20, -100);
+        this.weightEdgeSignal = intValue(env, "EVENTSPHERE_RISK_WEIGHT_EDGE_SIGNAL", 20, -100);
+        this.weightCaptchaFailure = intValue(env, "EVENTSPHERE_RISK_WEIGHT_CAPTCHA_FAILURE", 30, -100);
+        this.weightTrustedDevice = intValue(env, "EVENTSPHERE_RISK_WEIGHT_TRUSTED_DEVICE", -10, -100);
+        this.moderateThreshold = intValue(env, "EVENTSPHERE_RISK_MODERATE_THRESHOLD", 25, 1);
+        this.highThreshold = intValue(env, "EVENTSPHERE_RISK_HIGH_THRESHOLD", 50, 1);
+        this.veryHighThreshold = intValue(env, "EVENTSPHERE_RISK_VERY_HIGH_THRESHOLD", 75, 1);
+        this.veryHighAction = value(env, "EVENTSPHERE_RISK_VERY_HIGH_ACTION", "THROTTLE")
+                .trim().toUpperCase(Locale.ROOT);
+        this.moderateTightenFactor = boundedDouble(env, "EVENTSPHERE_RISK_MODERATE_TIGHTEN_FACTOR", 0.5, 0.1, 1.0);
+        this.ipAnomalyRatio = boundedDouble(env, "EVENTSPHERE_RISK_IP_ANOMALY_RATIO", 0.8, 0.1, 1.0);
+        this.subnetFailureLimit = intValue(env, "EVENTSPHERE_RISK_SUBNET_FAILURE_LIMIT", 20, 1);
+        this.subnetFailureWindowSeconds = intValue(env, "EVENTSPHERE_RISK_SUBNET_WINDOW_SECONDS", 600, 1);
+        this.captchaFailureLimit = intValue(env, "EVENTSPHERE_RISK_CAPTCHA_FAILURE_LIMIT", 3, 1);
+        this.captchaFailureWindowSeconds = intValue(env, "EVENTSPHERE_RISK_CAPTCHA_WINDOW_SECONDS", 600, 1);
+
+        boolean captchaAllowed = !"false".equalsIgnoreCase(
+                value(env, "EVENTSPHERE_AUTH_CAPTCHA_ENABLED", "true"));
+        this.turnstileMode = captchaAllowed
+                ? value(env, "EVENTSPHERE_TURNSTILE_MODE", "SUSPICIOUS").trim().toUpperCase(Locale.ROOT)
+                : "OFF";
+        this.turnstileSiteKey = value(env, "EVENTSPHERE_TURNSTILE_SITE_KEY", "");
+        this.turnstileSecretKey = value(env, "EVENTSPHERE_TURNSTILE_SECRET_KEY", "");
+        List<String> hostnames = new ArrayList<>();
+        for (String entry : value(env, "EVENTSPHERE_TURNSTILE_HOSTNAME", "").split(",")) {
+            if (!entry.isBlank()) {
+                hostnames.add(entry.trim().toLowerCase(Locale.ROOT));
+            }
+        }
+        this.turnstileHostnames = List.copyOf(hostnames);
+        this.turnstileAction = value(env, "EVENTSPHERE_TURNSTILE_ACTION", "auth");
+        this.turnstileVerifyUrl = value(env, "EVENTSPHERE_TURNSTILE_VERIFY_URL",
+                "https://challenges.cloudflare.com/turnstile/v0/siteverify");
+        this.turnstileConnectTimeoutMillis = intValue(env, "EVENTSPHERE_TURNSTILE_CONNECT_TIMEOUT_MS", 2000, 1);
+        this.turnstileRequestTimeoutMillis = intValue(env, "EVENTSPHERE_TURNSTILE_REQUEST_TIMEOUT_MS", 5000, 1);
+        this.turnstileTokenTtlSeconds = intValue(env, "EVENTSPHERE_TURNSTILE_TOKEN_TTL_SECONDS", 300, 1);
+        this.securityEventsEnabled = !"false".equalsIgnoreCase(
+                value(env, "EVENTSPHERE_SECURITY_EVENTS_ENABLED", "true"));
+        this.securityEventQueueSize = intValue(env, "EVENTSPHERE_SECURITY_EVENT_QUEUE_SIZE", 1000, 1);
+        this.securityEventRetentionDays = intValue(env, "EVENTSPHERE_SECURITY_EVENT_RETENTION_DAYS", 90, 1);
+        if (this.profile == Profile.PROD && !"OFF".equals(this.turnstileMode)
+                && (this.turnstileSecretKey.isBlank() || this.turnstileSiteKey.isBlank())) {
+            missing.add("EVENTSPHERE_TURNSTILE_SECRET_KEY/EVENTSPHERE_TURNSTILE_SITE_KEY");
+        }
+        this.missingMandatorySettings = List.copyOf(missing);
     }
 
     public Profile profile() {
@@ -156,6 +259,83 @@ public final class AuthSecurityConfig {
         return missingMandatorySettings.isEmpty();
     }
 
+    public boolean isRedisEnabled() {
+        return redisEnabled;
+    }
+
+    public String redisHost() {
+        return redisHost;
+    }
+
+    public int redisPort() {
+        return redisPort;
+    }
+
+    public String redisPassword() {
+        return redisPassword;
+    }
+
+    public String redisKeyPrefix() {
+        return redisKeyPrefix;
+    }
+
+    public int redisPoolMaxTotal() {
+        return redisPoolMaxTotal;
+    }
+
+    public int redisPoolMinIdle() {
+        return redisPoolMinIdle;
+    }
+
+    public int redisConnectTimeoutMillis() {
+        return redisConnectTimeoutMillis;
+    }
+
+    public int redisSocketTimeoutMillis() {
+        return redisSocketTimeoutMillis;
+    }
+
+    public boolean isRiskEngineEnabled() {
+        return riskEngineEnabled;
+    }
+
+    public int weightIpRate() { return weightIpRate; }
+    public int weightAccountFailure() { return weightAccountFailure; }
+    public int weightSubnetFailure() { return weightSubnetFailure; }
+    public int weightEdgeSignal() { return weightEdgeSignal; }
+    public int weightCaptchaFailure() { return weightCaptchaFailure; }
+    public int weightTrustedDevice() { return weightTrustedDevice; }
+    public int moderateThreshold() { return moderateThreshold; }
+    public int highThreshold() { return highThreshold; }
+    public int veryHighThreshold() { return veryHighThreshold; }
+    public String veryHighAction() { return veryHighAction; }
+    public double moderateTightenFactor() { return moderateTightenFactor; }
+    public double ipAnomalyRatio() { return ipAnomalyRatio; }
+    public int subnetFailureLimit() { return subnetFailureLimit; }
+    public int subnetFailureWindowSeconds() { return subnetFailureWindowSeconds; }
+    public int captchaFailureLimit() { return captchaFailureLimit; }
+    public int captchaFailureWindowSeconds() { return captchaFailureWindowSeconds; }
+    public String turnstileMode() { return turnstileMode; }
+    public String turnstileSiteKey() { return turnstileSiteKey; }
+    public String turnstileSecretKey() { return turnstileSecretKey; }
+    public List<String> turnstileHostnames() { return turnstileHostnames; }
+    public String turnstileAction() { return turnstileAction; }
+    public String turnstileVerifyUrl() { return turnstileVerifyUrl; }
+    public int turnstileConnectTimeoutMillis() { return turnstileConnectTimeoutMillis; }
+    public int turnstileRequestTimeoutMillis() { return turnstileRequestTimeoutMillis; }
+    public int turnstileTokenTtlSeconds() { return turnstileTokenTtlSeconds; }
+    public boolean isSecurityEventsEnabled() { return securityEventsEnabled; }
+    public int securityEventQueueSize() { return securityEventQueueSize; }
+    public int securityEventRetentionDays() { return securityEventRetentionDays; }
+
+    public boolean isCaptchaConfigured() {
+        return !"OFF".equals(turnstileMode) && !turnstileSiteKey.isBlank() && !turnstileSecretKey.isBlank();
+    }
+
+    public boolean isStrictAdminChallenge() {
+        return "STRICT_ADMIN".equals(turnstileMode) || "STRICT".equals(turnstileMode);
+    }
+
     private static String normalizePath(String path) {
         if (path == null || path.isBlank()) {
             return "";
@@ -183,6 +363,16 @@ public final class AuthSecurityConfig {
         try {
             long parsed = Long.parseLong(value(env, key, String.valueOf(fallback)));
             return Math.max(minimum, parsed);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    private static double boundedDouble(Function<String, String> env, String key,
+                                        double fallback, double minimum, double maximum) {
+        try {
+            double parsed = Double.parseDouble(value(env, key, String.valueOf(fallback)));
+            return Math.max(minimum, Math.min(maximum, parsed));
         } catch (NumberFormatException e) {
             return fallback;
         }

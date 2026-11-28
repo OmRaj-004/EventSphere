@@ -446,6 +446,19 @@ public class BookingDAO {
         }
     }
 
+    public boolean updateBookingDetails(int bookingId, LocalDate bookingDate, BigDecimal total, BigDecimal discount) {
+        String sql = "UPDATE bookings SET booking_date = ?, total_amount = ?, discount_amount = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'PENDING'";
+        try (Connection conn = DBUtil.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setDate(1, Date.valueOf(bookingDate));
+            pstmt.setBigDecimal(2, total);
+            pstmt.setBigDecimal(3, discount);
+            pstmt.setInt(4, bookingId);
+            return pstmt.executeUpdate() == 1;
+        } catch (SQLException exception) {
+            return false;
+        }
+    }
+
     public boolean deleteBooking(int id) {
         String sql = "DELETE FROM bookings WHERE id = ?";
         try (Connection conn = DBUtil.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {

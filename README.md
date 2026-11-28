@@ -150,6 +150,7 @@ Tomcat 11 deployment uses the generated WAR copied into the Tomcat `webapps` dir
 > Container and cloud-hosting files (`Dockerfile`, `.dockerignore`, `DEPLOY-RENDER.md`,
 > `database-neon.sql`) are intentionally not part of this repository. Use the local
 > PostgreSQL + Tomcat instructions in `SETUP_GUIDE.md` and `database.sql`.
+> Authentication security settings are documented in `docs/SECURITY_CONFIGURATION.md`.
 
 ### 4. Run the Application
 

@@ -71,6 +71,8 @@
                                     Remember me for 30 days
                                 </label>
                             </div>
+                            <%@ include file="/inc/csrf.jspf" %>
+                            <%@ include file="/inc/turnstile.jspf" %>
                             <button type="submit" class="btn btn-primary btn-block">
                                 Admin Login
                             </button>
@@ -109,6 +111,8 @@
                                     Remember me for 30 days
                                 </label>
                             </div>
+                            <%@ include file="/inc/csrf.jspf" %>
+                            <%@ include file="/inc/turnstile.jspf" %>
                             <button type="submit" class="btn btn-primary btn-block">
                                 Customer Login
                             </button>
@@ -147,6 +151,8 @@
                                     Remember me for 30 days
                                 </label>
                             </div>
+                            <%@ include file="/inc/csrf.jspf" %>
+                            <%@ include file="/inc/turnstile.jspf" %>
                             <button type="submit" class="btn btn-primary btn-block">
                                 Host Login
                             </button>
@@ -202,5 +208,6 @@
         </footer>
         <script src="${pageContext.request.contextPath}/js/script.js?v=12">
         </script>
+        <script src="${pageContext.request.contextPath}/js/auth-security.js"></script>
     </body>
 </html>

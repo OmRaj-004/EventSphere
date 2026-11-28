@@ -2,13 +2,14 @@ package com.eventsphere.servlet;
 
 import com.eventsphere.dao.UserDAO;
 import com.eventsphere.model.User;
+import com.eventsphere.security.AuthenticationService;
+import com.eventsphere.security.PasswordVerifier;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import at.favre.lib.crypto.bcrypt.BCrypt;
 
 // EventSphere project (TYBCA) - handles new customer registration.
 // Validates name/email/password on the server, rejects duplicate
@@ -47,7 +48,12 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
         
-        String passwordHash = BCrypt.withDefaults().hashToString(12, password.toCharArray());
+        String passwordHash = PasswordVerifier.shared().hash(password);
+        if (passwordHash == null) {
+            request.setAttribute("error", "Registration is temporarily unavailable. Please try again.");
+            request.getRequestDispatcher("/register.jsp").forward(request, response);
+            return;
+        }
         User newUser = new User(fullName.trim(), email.trim().toLowerCase(), passwordHash, "CUSTOMER");
         
         if (userDAO.registerUser(newUser)) {
@@ -63,9 +69,15 @@ public class RegisterServlet extends HttpServlet {
         if (fullName == null || fullName.trim().isEmpty()) {
             return "Full name is required.";
         }
+        if (fullName.trim().length() > 100) {
+            return "Full name is too long.";
+        }
         
         if (email == null || email.trim().isEmpty()) {
             return "Email is required.";
+        }
+        if (email.trim().length() > AuthenticationService.MAX_EMAIL_LENGTH) {
+            return "Invalid email format.";
         }
         
         if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
@@ -74,6 +86,9 @@ public class RegisterServlet extends HttpServlet {
         
         if (password == null || password.length() < 6) {
             return "Password must be at least 6 characters long.";
+        }
+        if (password.length() > PasswordVerifier.MAX_PASSWORD_LENGTH) {
+            return "Password is too long.";
         }
         
         if (!password.equals(confirmPassword)) {

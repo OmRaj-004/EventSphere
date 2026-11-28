@@ -27,6 +27,10 @@ public final class LocalRateLimitFallback implements RateLimitService {
         this(1.0, System::currentTimeMillis);
     }
 
+    public LocalRateLimitFallback(double limitFactor) {
+        this(limitFactor, System::currentTimeMillis);
+    }
+
     /** @param limitFactor 1.0 for normal use, below 1.0 for conservative Redis-failover limits. */
     public LocalRateLimitFallback(double limitFactor, LongSupplier timeSource) {
         this.limitFactor = limitFactor > 0 && limitFactor <= 1 ? limitFactor : 1.0;
@@ -67,6 +71,12 @@ public final class LocalRateLimitFallback implements RateLimitService {
         boolean allowed = current.count <= limit;
         int retry = allowed ? 0 : (int) Math.ceil((current.expiresAt - now) / 1000.0);
         return allowed ? RateLimitResult.allow(current.count) : RateLimitResult.deny(current.count, retry);
+    }
+
+    @Override
+    public long count(String dimension, String endpoint, String keyHash) {
+        Window window = counters.get(compositeKey(dimension, endpoint, keyHash));
+        return window == null || timeSource.getAsLong() >= window.expiresAt ? 0 : window.count;
     }
 
     @Override

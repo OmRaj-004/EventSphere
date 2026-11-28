@@ -102,7 +102,7 @@ public class BookingEditServlet extends HttpServlet {
             discount = BigDecimal.ZERO;
         }
         BigDecimal total = gross.subtract(discount);
-        bookingDAO.updateBookingTotals(booking.getId(), total, discount);
+        bookingDAO.updateBookingDetails(booking.getId(), event.getEventDate(), total, discount);
         booking.setBookingDate(event.getEventDate());
         billDAO.updateAmounts(booking.getId(), total, BigDecimal.ZERO);
 

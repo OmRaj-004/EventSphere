@@ -91,7 +91,7 @@ long bTotal = Math.max(allBookings.size(), 1);
                     <a href="${pageContext.request.contextPath}/admin/venues.jsp" class="btn btn-outline">
                         Venues
                     </a>
-                    <form action="${pageContext.request.contextPath}/logout" method="post" class="nav-logout-form">
+                    <form action="${pageContext.request.contextPath}/logout" method="post" class="nav-logout-form"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                         <button type="submit" class="btn btn-primary">
                             Logout
                         </button>

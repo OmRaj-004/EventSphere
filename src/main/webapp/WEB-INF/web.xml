@@ -13,6 +13,11 @@
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
 
+    <!-- Creates shared security resources (Redis pool / counter store) before filters. -->
+    <listener>
+        <listener-class>com.eventsphere.security.SecurityInitializer</listener-class>
+    </listener>
+
     <!-- Authentication security filter: declared here (not annotated) so its
          position relative to other new filters remains deterministic. -->
     <filter>
@@ -27,6 +32,15 @@
         <url-pattern>/reset-password</url-pattern>
         <url-pattern>/admin/admins</url-pattern>
         <url-pattern>/admin/hosts</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>CsrfFilter</filter-name>
+        <filter-class>com.eventsphere.filter.CsrfFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CsrfFilter</filter-name>
+        <url-pattern>/*</url-pattern>
     </filter-mapping>
 
     <!-- Session Configuration -->

@@ -1,5 +1,6 @@
 package com.eventsphere.filter;
 
+import com.eventsphere.security.SessionSecurity;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -21,6 +22,10 @@ public class CustomerFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
         RememberMeFilter.restore(httpRequest);
+        if (!SessionSecurity.credentialStillValid(httpRequest)) {
+            SessionSecurity.reject(httpRequest, httpResponse);
+            return;
+        }
         jakarta.servlet.http.HttpSession session = httpRequest.getSession(false);
         if (session == null || session.getAttribute("user") == null) {
             httpResponse.sendRedirect(httpRequest.getContextPath() + "/login?redirect=" + httpRequest.getRequestURI());

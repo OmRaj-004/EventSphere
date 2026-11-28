@@ -1,6 +1,6 @@
 package com.eventsphere.controller;
 
-import at.favre.lib.crypto.bcrypt.BCrypt;
+import com.eventsphere.security.PasswordVerifier;
 import com.eventsphere.dao.AuditDAO;
 import com.eventsphere.dao.UserDAO;
 import com.eventsphere.model.User;
@@ -31,11 +31,13 @@ public class AdminHostServlet extends HttpServlet {
             String email = trim(request.getParameter("email"));
             String password = request.getParameter("password");
             if (name == null || name.length() < 2 || email == null || !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
-                    || password == null || password.length() < 6 || userDAO.emailExists(email.toLowerCase())) {
+                    || password == null || password.length() < 6
+                    || password.length() > PasswordVerifier.MAX_PASSWORD_LENGTH
+                    || userDAO.emailExists(email.toLowerCase())) {
                 request.getSession().setAttribute("adminHostError", "Invalid details or email already registered.");
             } else {
-                String hash = BCrypt.withDefaults().hashToString(12, password.toCharArray());
-                if (userDAO.registerUser(new User(name, email.toLowerCase(), hash, "HOST"))) {
+                String hash = PasswordVerifier.shared().hash(password);
+                if (hash != null && userDAO.registerUser(new User(name, email.toLowerCase(), hash, "HOST"))) {
                     new AuditDAO().log(adminId instanceof Integer ? (Integer) adminId : null, "ADMIN",
                             "HOST_CREATE", "host", null, "Created host " + email.toLowerCase());
                     request.getSession().setAttribute("adminHostSuccess", "Host account created.");

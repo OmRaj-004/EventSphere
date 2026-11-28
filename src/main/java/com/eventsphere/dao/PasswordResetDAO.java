@@ -41,19 +41,28 @@ public class PasswordResetDAO {
     }
 
     public ResetTicket consume(String tokenHash) {
-        String sql = "SELECT id, email, role FROM password_resets WHERE token_hash = ? AND used = FALSE AND expires_at > CURRENT_TIMESTAMP";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, tokenHash);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    ResetTicket ticket = new ResetTicket(rs.getInt("id"), rs.getString("email"), rs.getString("role"));
-                    try (PreparedStatement mark = conn.prepareStatement("UPDATE password_resets SET used = TRUE WHERE id = ?")) {
-                        mark.setInt(1, ticket.id);
-                        mark.executeUpdate();
+        String sql = "SELECT id, email, role FROM password_resets WHERE token_hash = ? AND used = FALSE AND expires_at > CURRENT_TIMESTAMP FOR UPDATE";
+        try (Connection conn = DBUtil.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                pstmt.setString(1, tokenHash);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()) {
+                        ResetTicket ticket = new ResetTicket(rs.getInt("id"), rs.getString("email"), rs.getString("role"));
+                        try (PreparedStatement mark = conn.prepareStatement("UPDATE password_resets SET used = TRUE WHERE id = ?")) {
+                            mark.setInt(1, ticket.id);
+                            mark.executeUpdate();
+                        }
+                        conn.commit();
+                        return ticket;
                     }
-                    return ticket;
                 }
+                conn.rollback();
+            } catch (SQLException exception) {
+                conn.rollback();
+                return null;
+            } finally {
+                conn.setAutoCommit(true);
             }
         } catch (SQLException exception) {
             return null;

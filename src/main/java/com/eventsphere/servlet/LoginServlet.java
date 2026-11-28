@@ -3,6 +3,15 @@ package com.eventsphere.servlet;
 import com.eventsphere.dao.LoginTokenDAO;
 import com.eventsphere.dao.UserDAO;
 import com.eventsphere.model.User;
+import com.eventsphere.security.AuthenticationService;
+import com.eventsphere.security.AuthSecurityConfig;
+import com.eventsphere.security.CredentialVersionService;
+import com.eventsphere.security.IdentifierNormalizer;
+import com.eventsphere.security.PasswordVerifier;
+import com.eventsphere.security.RiskDecision;
+import com.eventsphere.security.SecurityEvent;
+import com.eventsphere.security.SecurityEventLogger;
+import com.eventsphere.filter.AuthSecurityFilter;
 import com.eventsphere.util.TokenUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -13,7 +22,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import at.favre.lib.crypto.bcrypt.BCrypt;
 
 // EventSphere project (TYBCA) - handles user login.
 // doGet shows the login page (three forms: admin/customer/host).
@@ -22,7 +30,10 @@ import at.favre.lib.crypto.bcrypt.BCrypt;
 // own dashboard. Optional "remember me" stores a login cookie.
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
-    private UserDAO userDAO = new UserDAO();
+    private final AuthenticationService authenticationService =
+            new AuthenticationService(new UserDAO(), PasswordVerifier.shared());
+    private final IdentifierNormalizer identifierNormalizer =
+            new IdentifierNormalizer(AuthSecurityConfig.instance().hmacSecret());
     
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -44,24 +55,19 @@ public class LoginServlet extends HttpServlet {
             return;
         }
         
-        // Step 1: find the account in the selected role's table.
-        User user = userDAO.getUserByEmailAndRole(email.trim().toLowerCase(), requestedRole);
-        
-        if (user == null) {
-            request.setAttribute("error", "Invalid email or password for the selected role.");
-            request.getRequestDispatcher("/login.jsp").forward(request, response);
-            return;
-        }
-        
-        // Step 2: compare the typed password with the stored BCrypt hash.
-        // (Passwords are never stored or compared in plain text.)
-        if (!BCrypt.verifyer().verify(password.toCharArray(), user.getPasswordHash()).verified) {
+        // Risk and rate checks already ran in AuthSecurityFilter. Verification
+        // happens through a bounded executor with a dummy hash for unknown users.
+        AuthenticationService.Result result = authenticationService.authenticate(email, requestedRole, password);
+        if (!result.success()) {
+            logAuthEvent("LOGIN_FAILURE", request, "AUTHENTICATE");
             request.setAttribute("error", "Invalid email or password.");
             request.getRequestDispatcher("/login.jsp").forward(request, response);
             return;
         }
-        
-        // Step 3: login OK - create the session and remember who/which role.
+        User user = result.user();
+        logAuthEvent("LOGIN_SUCCESS", request, "AUTHENTICATE");
+
+        // Login OK - create the session and remember who/which role.
         HttpSession session = request.getSession();
         request.changeSessionId();
         session.setAttribute("user", user);
@@ -69,6 +75,9 @@ public class LoginServlet extends HttpServlet {
         session.setAttribute("userEmail", user.getEmail());
         session.setAttribute("userName", user.getFullName());
         session.setAttribute("userRole", user.getRole());
+        session.setAttribute(CredentialVersionService.SESSION_ATTRIBUTE,
+                CredentialVersionService.instance().current(identifierNormalizer.accountKey(
+                        user.getEmail(), user.getRole())));
 
         if (request.getParameter("rememberMe") != null) {
             issueRememberMeCookie(request, response, user);
@@ -93,6 +102,20 @@ public class LoginServlet extends HttpServlet {
             cookie.setMaxAge(30 * 24 * 60 * 60);
             response.addCookie(cookie);
         }
+    }
+
+    private void logAuthEvent(String eventType, HttpServletRequest request, String action) {
+        String ipHash = (String) request.getAttribute(AuthSecurityFilter.ATTR_IP_HASH);
+        String accountKey = (String) request.getAttribute(AuthSecurityFilter.ATTR_ACCOUNT_KEY);
+        int score = 0;
+        String level = "LOW";
+        Object raw = request.getAttribute(AuthSecurityFilter.ATTR_RISK_DECISION);
+        if (raw instanceof RiskDecision decision) {
+            score = decision.score();
+            level = decision.level().name();
+        }
+        SecurityEventLogger.instance().log(new SecurityEvent(
+                eventType, accountKey, ipHash, score, level, action));
     }
 
     private String normalizeRole(String role) {

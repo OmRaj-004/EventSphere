@@ -1,5 +1,6 @@
 package com.eventsphere.filter;
 
+import com.eventsphere.security.SessionSecurity;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -21,6 +22,10 @@ public class AdminFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
         RememberMeFilter.restore(httpRequest);
+        if (!SessionSecurity.credentialStillValid(httpRequest)) {
+            SessionSecurity.reject(httpRequest, httpResponse);
+            return;
+        }
         Object role = httpRequest.getSession(false) == null ? null : httpRequest.getSession(false).getAttribute("userRole");
         if (!"ADMIN".equals(role)) {
             httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN);

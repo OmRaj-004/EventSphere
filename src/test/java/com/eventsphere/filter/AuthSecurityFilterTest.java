@@ -1,11 +1,17 @@
 package com.eventsphere.filter;
 
 import com.eventsphere.security.AuthSecurityConfig;
+import com.eventsphere.security.CaptchaResult;
+import com.eventsphere.security.CaptchaVerificationService;
 import com.eventsphere.security.ClientIpResolver;
 import com.eventsphere.security.IdentifierNormalizer;
 import com.eventsphere.security.RateLimitPolicy;
 import com.eventsphere.security.RateLimitResult;
 import com.eventsphere.security.RateLimitService;
+import com.eventsphere.security.RiskAction;
+import com.eventsphere.security.RiskDecision;
+import com.eventsphere.security.RiskLevel;
+import com.eventsphere.security.RiskSignals;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
@@ -95,6 +101,143 @@ class AuthSecurityFilterTest {
         assertEquals(normalizer.ipKey("203.0.113.5"), directLimits.keyHash);
     }
 
+    @Test
+    void highRiskWithoutCaptchaKeysFailsClosed() throws Exception {
+        AuthRiskEngineStub engine = new AuthRiskEngineStub(new RiskDecision(
+                60, RiskLevel.HIGH, RiskAction.CHALLENGE, List.of("IP_RATE_ANOMALY"), 60));
+        AuthSecurityFilter filter = new AuthSecurityFilter(config(""), new FakeLimits(RateLimitResult.allow(1)),
+                normalizer, new ClientIpResolver(), engine);
+
+        TestRequest request = new TestRequest();
+        TestResponse response = new TestResponse();
+        boolean[] chained = {false};
+        filter.doFilter(request.proxy(), response.proxy(), (req, res) -> chained[0] = true);
+
+        assertFalse(chained[0]);
+        assertEquals(List.of(503), response.errors);
+        assertEquals("60", response.headers.get("Retry-After"));
+        assertEquals(Boolean.TRUE, request.attribute(AuthSecurityFilter.ATTR_CHALLENGE_REQUIRED));
+        assertNotNull(request.attribute(AuthSecurityFilter.ATTR_RISK_DECISION));
+    }
+
+    @Test
+    void veryHighRiskIsThrottledWithoutReachingServlet() throws Exception {
+        AuthRiskEngineStub engine = new AuthRiskEngineStub(new RiskDecision(
+                90, RiskLevel.VERY_HIGH, RiskAction.THROTTLE, List.of("X"), 300));
+        AuthSecurityFilter filter = new AuthSecurityFilter(config(""), new FakeLimits(RateLimitResult.allow(1)),
+                normalizer, new ClientIpResolver(), engine);
+
+        TestResponse response = new TestResponse();
+        boolean[] chained = {false};
+        filter.doFilter(new TestRequest().proxy(), response.proxy(), (req, res) -> chained[0] = true);
+
+        assertFalse(chained[0]);
+        assertEquals(List.of(429), response.errors);
+        assertEquals("300", response.headers.get("Retry-After"));
+    }
+
+    @Test
+    void moderateRiskAppliesTighterIpLimitAndContinues() throws Exception {
+        AuthRiskEngineStub engine = new AuthRiskEngineStub(new RiskDecision(
+                25, RiskLevel.MODERATE, RiskAction.MONITOR, List.of("X"), 0));
+        FakeLimits limits = new FakeLimits(RateLimitResult.allow(1));
+        AuthSecurityFilter filter = new AuthSecurityFilter(config(""), limits,
+                normalizer, new ClientIpResolver(), engine);
+
+        boolean[] chained = {false};
+        filter.doFilter(new TestRequest().proxy(), new TestResponse().proxy(), (req, res) -> chained[0] = true);
+
+        assertTrue(chained[0]);
+        assertTrue(limits.dimensions.contains("ip:tightened"));
+    }
+
+    @Test
+    void failedChallengeForwardsToLoginPageWithoutReachingServlet() throws Exception {
+        AuthRiskEngineStub engine = new AuthRiskEngineStub(new RiskDecision(
+                60, RiskLevel.HIGH, RiskAction.CHALLENGE, List.of("X"), 60));
+        AuthSecurityFilter filter = new AuthSecurityFilter(config(""), new FakeLimits(RateLimitResult.allow(1)),
+                normalizer, new ClientIpResolver(), engine, new CaptchaStub(true, CaptchaResult.failure(
+                        com.eventsphere.security.CaptchaFailure.INVALID_TOKEN)));
+
+        TestRequest request = new TestRequest();
+        TestResponse response = new TestResponse();
+        boolean[] chained = {false};
+        filter.doFilter(request.proxy(), response.proxy(), (req, res) -> chained[0] = true);
+
+        assertFalse(chained[0]);
+        assertTrue(request.forwarded[0]);
+        assertEquals(Boolean.TRUE, request.attribute("captchaRequired"));
+        assertNotNull(request.attribute("captchaSiteKey"));
+        assertNotNull(request.attribute("error"));
+        assertTrue(response.errors.isEmpty());
+    }
+
+    @Test
+    void passedChallengeAllowsAuthenticationToContinue() throws Exception {
+        AuthRiskEngineStub engine = new AuthRiskEngineStub(new RiskDecision(
+                60, RiskLevel.HIGH, RiskAction.CHALLENGE, List.of("X"), 60));
+        AuthSecurityFilter filter = new AuthSecurityFilter(config(""), new FakeLimits(RateLimitResult.allow(1)),
+                normalizer, new ClientIpResolver(), engine,
+                new CaptchaStub(true, CaptchaResult.passed()));
+
+        TestRequest request = new TestRequest();
+        request.parameters.put("cf-turnstile-response", "valid-token");
+        boolean[] chained = {false};
+        filter.doFilter(request.proxy(), new TestResponse().proxy(), (req, res) -> chained[0] = true);
+
+        assertTrue(chained[0]);
+        assertFalse(request.forwarded[0]);
+        assertEquals(Boolean.TRUE, request.attribute(AuthSecurityFilter.ATTR_CAPTCHA_PASSED));
+    }
+
+    @Test
+    void unavailableChallengeServiceFailsClosed() throws Exception {
+        AuthRiskEngineStub engine = new AuthRiskEngineStub(new RiskDecision(
+                60, RiskLevel.HIGH, RiskAction.CHALLENGE, List.of("X"), 60));
+        AuthSecurityFilter filter = new AuthSecurityFilter(config(""), new FakeLimits(RateLimitResult.allow(1)),
+                normalizer, new ClientIpResolver(), engine, new CaptchaStub(false, CaptchaResult.passed()));
+
+        TestResponse response = new TestResponse();
+        boolean[] chained = {false};
+        filter.doFilter(new TestRequest().proxy(), response.proxy(), (req, res) -> chained[0] = true);
+        assertFalse(chained[0]);
+        assertEquals(List.of(503), response.errors);
+    }
+
+    private static final class CaptchaStub implements CaptchaVerificationService {
+        private final boolean configured;
+        private final CaptchaResult result;
+
+        private CaptchaStub(boolean configured, CaptchaResult result) {
+            this.configured = configured;
+            this.result = result;
+        }
+
+        @Override
+        public boolean isConfigured() {
+            return configured;
+        }
+
+        @Override
+        public CaptchaResult verify(String token, String expectedAction) {
+            return result;
+        }
+    }
+
+    private static final class AuthRiskEngineStub extends com.eventsphere.security.AuthRiskEngine {
+        private final RiskDecision decision;
+
+        private AuthRiskEngineStub(RiskDecision decision) {
+            super(new AuthSecurityConfig(name -> null));
+            this.decision = decision;
+        }
+
+        @Override
+        public RiskDecision evaluate(RiskSignals signals) {
+            return decision;
+        }
+    }
+
     private static AuthSecurityConfig config(String trustedProxy) {
         return new AuthSecurityConfig(key -> switch (key) {
             case "EVENTSPHERE_HMAC_SECRET" -> "test-secret";
@@ -112,6 +255,7 @@ class AuthSecurityFilterTest {
 
     private static final class FakeLimits implements RateLimitService {
         private final RateLimitResult result;
+        private final List<String> dimensions = new ArrayList<>();
         private String keyHash;
 
         private FakeLimits(RateLimitResult result) {
@@ -120,8 +264,16 @@ class AuthSecurityFilterTest {
 
         @Override
         public RateLimitResult check(String dimension, String endpoint, String keyHash, RateLimitPolicy policy) {
-            this.keyHash = keyHash;
+            this.dimensions.add(dimension);
+            if ("ip".equals(dimension)) {
+                this.keyHash = keyHash;
+            }
             return result;
+        }
+
+        @Override
+        public long count(String dimension, String endpoint, String keyHash) {
+            return 0;
         }
 
         @Override
@@ -139,6 +291,7 @@ class AuthSecurityFilterTest {
         private final Map<String, String> parameters = new LinkedHashMap<>();
         private String remoteAddress = "203.0.113.5";
         private long contentLength = 0L;
+        private final boolean[] forwarded = {false};
 
         private TestRequest() {
             parameters.put("email", "user@example.com");
@@ -165,6 +318,14 @@ class AuthSecurityFilterTest {
                             yield null;
                         }
                         case "getAttribute" -> attributes.get((String) args[0]);
+                        case "getRequestDispatcher" -> Proxy.newProxyInstance(getClass().getClassLoader(),
+                                new Class<?>[]{jakarta.servlet.RequestDispatcher.class},
+                                (dispatcher, dispatcherMethod, dispatcherArgs) -> {
+                                    if ("forward".equals(dispatcherMethod.getName())) {
+                                        forwarded[0] = true;
+                                    }
+                                    return defaultValue(dispatcherMethod.getReturnType());
+                                });
                         default -> defaultValue(method.getReturnType());
                     });
         }

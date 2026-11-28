@@ -1,0 +1,27 @@
+<%-- Conditional Cloudflare Turnstile challenge. Rendered only when the
+     security filter requires it; the site key is public, the secret never is.
+     All declarations are block-scoped so this file can be included more than
+     once in the same JSP (for example, one widget per login role form). --%>
+<% {
+    Boolean esCaptchaRequired = (Boolean) request.getAttribute("captchaRequired");
+    if (esCaptchaRequired != null && esCaptchaRequired.booleanValue()) {
+        String esSiteKey = (String) request.getAttribute("captchaSiteKey");
+        String esAction = (String) request.getAttribute("captchaAction");
+%>
+<div class="form-group">
+    <div class="cf-turnstile"
+         data-sitekey="<%= com.eventsphere.util.EscapeUtil.e(esSiteKey) %>"
+         data-action="<%= com.eventsphere.util.EscapeUtil.e(esAction) %>"
+         data-callback="esOnCaptchaSuccess"
+         data-expired-callback="esOnCaptchaExpired"></div>
+    <small class="password-hint">Please complete the verification check to continue.</small>
+</div>
+<%
+        if (request.getAttribute("turnstileScriptLoaded") == null) {
+            request.setAttribute("turnstileScriptLoaded", Boolean.TRUE);
+%>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<%
+        }
+    }
+} %>

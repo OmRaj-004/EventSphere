@@ -142,11 +142,15 @@ public class BookingServlet extends HttpServlet {
                 failed.add(venue.getName());
                 continue;
             }
-            Booking booking = buildBooking(request, user, venue, event, promo);
+            PromoCode venuePromo = (promo != null && promo.isUsable()) ? promo : null;
+            Booking booking = buildBooking(request, user, venue, event, venuePromo);
             try {
                 if (bookingDAO.createPendingBooking(event, booking)) {
                     created++;
-                    afterSuccess(promo, booking, event);
+                    afterSuccess(venuePromo, booking, event);
+                    if (venuePromo != null) {
+                        venuePromo.setUsedCount(venuePromo.getUsedCount() + 1);
+                    }
                 } else {
                     failed.add(venue.getName());
                 }

@@ -107,6 +107,8 @@
                             </div>
                             <div id="error-message" class="alert alert-error hidden">
                             </div>
+                            <%@ include file="/inc/csrf.jspf" %>
+                            <%@ include file="/inc/turnstile.jspf" %>
                             <button type="submit" class="btn btn-primary btn-block">
                                 Create Account
                             </button>
@@ -136,5 +138,6 @@
         </footer>
         <script src="${pageContext.request.contextPath}/js/script.js?v=12">
         </script>
+        <script src="${pageContext.request.contextPath}/js/auth-security.js"></script>
     </body>
 </html>

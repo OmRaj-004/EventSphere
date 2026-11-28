@@ -31,6 +31,8 @@ public class LogoutServlet extends HttpServlet {
                             com.eventsphere.util.TokenUtil.sha256(cookie.getValue().substring(cookie.getValue().indexOf(':') + 1)));
                     jakarta.servlet.http.Cookie dead = new jakarta.servlet.http.Cookie("remember_me", "");
                     dead.setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
+                    dead.setHttpOnly(true);
+                    dead.setSecure("https".equalsIgnoreCase(request.getScheme()));
                     dead.setMaxAge(0);
                     response.addCookie(dead);
                 }

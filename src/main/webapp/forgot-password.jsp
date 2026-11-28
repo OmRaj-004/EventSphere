@@ -80,6 +80,8 @@
                                     </option>
                                 </select>
                             </div>
+                            <%@ include file="/inc/csrf.jspf" %>
+                            <%@ include file="/inc/turnstile.jspf" %>
                             <button type="submit" class="btn btn-primary btn-block">
                                 Send Reset Link
                             </button>
@@ -105,5 +107,6 @@
                 </p>
             </div>
         </footer>
+        <script src="${pageContext.request.contextPath}/js/auth-security.js"></script>
     </body>
 </html>

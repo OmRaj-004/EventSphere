@@ -2,13 +2,16 @@ package com.eventsphere.servlet;
 
 import com.eventsphere.dao.PasswordResetDAO;
 import com.eventsphere.dao.UserDAO;
+import com.eventsphere.security.AuthSecurityConfig;
+import com.eventsphere.security.CredentialVersionService;
+import com.eventsphere.security.IdentifierNormalizer;
+import com.eventsphere.security.PasswordVerifier;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import at.favre.lib.crypto.bcrypt.BCrypt;
 
 // EventSphere project (TYBCA) - step 2 of password reset.
 // Validates the token from the link (one use only, must not be
@@ -18,6 +21,8 @@ import at.favre.lib.crypto.bcrypt.BCrypt;
 public class ResetPasswordServlet extends HttpServlet {
     private final UserDAO userDAO = new UserDAO();
     private final PasswordResetDAO resetDAO = new PasswordResetDAO();
+    private final IdentifierNormalizer identifierNormalizer =
+            new IdentifierNormalizer(AuthSecurityConfig.instance().hmacSecret());
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -34,12 +39,14 @@ public class ResetPasswordServlet extends HttpServlet {
         String password = request.getParameter("password");
         String confirm = request.getParameter("confirmPassword");
 
-        if (rawToken == null || rawToken.isBlank()) {
+        if (rawToken == null || rawToken.isBlank() || rawToken.length() > 128) {
             request.setAttribute("error", "Reset link is missing. Request a new one.");
             request.getRequestDispatcher("/reset-password.jsp").forward(request, response);
             return;
         }
-        if (password == null || password.length() < 6 || !password.equals(confirm)) {
+        if (password == null || password.length() < 6
+                || password.length() > PasswordVerifier.MAX_PASSWORD_LENGTH
+                || !password.equals(confirm)) {
             request.setAttribute("token", rawToken);
             request.setAttribute("error", "Password must be at least 6 characters and match the confirmation.");
             request.getRequestDispatcher("/reset-password.jsp").forward(request, response);
@@ -53,8 +60,10 @@ public class ResetPasswordServlet extends HttpServlet {
             return;
         }
 
-        String hash = BCrypt.withDefaults().hashToString(12, password.toCharArray());
-        if (userDAO.updatePasswordForRole(ticket.email, ticket.role, hash)) {
+        String hash = PasswordVerifier.shared().hash(password);
+        if (hash != null && userDAO.updatePasswordForRole(ticket.email, ticket.role, hash)) {
+            CredentialVersionService.instance().bump(
+                    identifierNormalizer.accountKey(ticket.email, ticket.role));
             request.setAttribute("success", "Password updated. You can now log in.");
         } else {
             request.setAttribute("error", "Could not update the password. Please try again.");
