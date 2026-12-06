@@ -1,5 +1,15 @@
 package com.eventsphere.util;
 
+import jakarta.mail.Authenticator;
+import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
+import jakarta.mail.PasswordAuthentication;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import java.util.Properties;
+
 /**
  * Outgoing mail helper.
  *
@@ -36,8 +46,55 @@ public final class MailUtil {
     }
 
     private static boolean sendViaSmtp(String to, String subject, String body) {
-        // TODO: implement with Jakarta Mail once SMTP credentials exist.
-        // Env: EVENTSPHERE_SMTP_HOST/PORT/USER/PASSWORD/FROM/TLS
-        return false;
+        if (to == null || to.isBlank()) {
+            return false;
+        }
+        String host = System.getenv("EVENTSPHERE_SMTP_HOST");
+        String port = envOrDefault("EVENTSPHERE_SMTP_PORT", "587");
+        String user = System.getenv("EVENTSPHERE_SMTP_USER");
+        String password = System.getenv("EVENTSPHERE_SMTP_PASSWORD");
+        String from = envOrDefault("EVENTSPHERE_SMTP_FROM", user);
+        boolean tls = !"false".equalsIgnoreCase(envOrDefault("EVENTSPHERE_SMTP_TLS", "true"));
+
+        if (from == null || from.isBlank()) {
+            return false;
+        }
+
+        Properties props = new Properties();
+        props.put("mail.smtp.host", host.trim());
+        props.put("mail.smtp.port", port.trim());
+        props.put("mail.smtp.starttls.enable", String.valueOf(tls));
+        props.put("mail.smtp.connectiontimeout", "5000");
+        props.put("mail.smtp.timeout", "5000");
+        props.put("mail.smtp.writetimeout", "5000");
+
+        boolean hasAuth = user != null && !user.isBlank() && password != null && !password.isBlank();
+        props.put("mail.smtp.auth", String.valueOf(hasAuth));
+
+        Session session = hasAuth
+                ? Session.getInstance(props, new Authenticator() {
+                    @Override
+                    protected PasswordAuthentication getPasswordAuthentication() {
+                        return new PasswordAuthentication(user.trim(), password);
+                    }
+                })
+                : Session.getInstance(props);
+
+        try {
+            MimeMessage message = new MimeMessage(session);
+            message.setFrom(new InternetAddress(from.trim()));
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to.trim(), false));
+            message.setSubject(subject == null ? "" : subject, "UTF-8");
+            message.setText(body == null ? "" : body, "UTF-8");
+            Transport.send(message);
+            return true;
+        } catch (MessagingException e) {
+            return false;
+        }
+    }
+
+    private static String envOrDefault(String name, String fallback) {
+        String value = System.getenv(name);
+        return (value == null || value.isBlank()) ? fallback : value;
     }
 }
