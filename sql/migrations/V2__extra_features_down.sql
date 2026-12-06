@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS waitlist;
+DROP TABLE IF EXISTS venue_blackouts;
+DROP TABLE IF EXISTS favorites;

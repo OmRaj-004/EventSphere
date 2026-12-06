@@ -21,7 +21,11 @@ public class CsrfFilter implements Filter {
 
     private static final Set<String> PROTECTED_PATHS = Set.of(
             "/login", "/register", "/forgot-password", "/reset-password",
-            "/logout", "/admin/admins", "/admin/hosts");
+            "/logout", "/admin/admins", "/admin/hosts",
+            "/booking", "/bookings", "/bookings/edit",
+            "/admin/bookings", "/admin/customers", "/admin/promos", "/admin/feedback",
+            "/feedback/delete", "/notifications", "/contact",
+            "/customer/favorites", "/venue-blackouts", "/waitlist", "/profile");
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)

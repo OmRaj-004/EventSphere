@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,java.util.Map,java.util.LinkedHashMap,java.util.ArrayList,java.util.Collections,java.util.Comparator,java.math.BigDecimal,com.eventsphere.dao.*,com.eventsphere.model.*" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -116,6 +116,8 @@ long bTotal = Math.max(allBookings.size(), 1);
                     <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/dashboard.jsp">
                         Dashboard
                     </a>
+                    <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/export?type=bookings">Export Bookings CSV</a>
+                    <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/export?type=bills">Export Bills CSV</a>
                     <button class="btn btn-outline" type="button" onclick="window.print()">
                         Print report
                     </button>

@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,java.math.BigDecimal,com.eventsphere.dao.*,com.eventsphere.model.*,com.eventsphere.util.EscapeUtil" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -70,6 +70,8 @@ List<Venue> allVenues = venueDAO.getAllVenues();
                     <a href="${pageContext.request.contextPath}/admin/venues.jsp" class="btn btn-outline">
                         Venues
                     </a>
+                    <a href="${pageContext.request.contextPath}/admin/security-events.jsp" class="btn btn-outline">Security</a>
+                    <a href="${pageContext.request.contextPath}/profile" class="btn btn-outline">Profile</a>
                     <a href="${pageContext.request.contextPath}/admin/analytics.jsp" class="btn btn-outline">
                         Analytics
                     </a>
@@ -323,7 +325,7 @@ List<Venue> allVenues = venueDAO.getAllVenues();
                                             </td>
                                             <td>
                                                 <div class="row-actions">
-                                                    <form method="post" action="${pageContext.request.contextPath}/admin/bookings" onsubmit="return confirmAction('Approve this booking?')">
+                                                    <form method="post" action="${pageContext.request.contextPath}/admin/bookings" onsubmit="return confirmAction('Approve this booking?')"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                                         <input type="hidden" name="id" value="<%= b.getId() %>">
                                                         <input type="hidden" name="action" value="approve">
                                                         <input type="hidden" name="returnTo" value="/admin/dashboard.jsp">
@@ -331,7 +333,7 @@ List<Venue> allVenues = venueDAO.getAllVenues();
                                                             Approve
                                                         </button>
                                                     </form>
-                                                    <form method="post" action="${pageContext.request.contextPath}/admin/bookings" onsubmit="return confirmAction('Reject this booking?')">
+                                                    <form method="post" action="${pageContext.request.contextPath}/admin/bookings" onsubmit="return confirmAction('Reject this booking?')"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                                         <input type="hidden" name="id" value="<%= b.getId() %>">
                                                         <input type="hidden" name="action" value="reject">
                                                         <input type="hidden" name="returnTo" value="/admin/dashboard.jsp">
@@ -525,7 +527,7 @@ List<Venue> allVenues = venueDAO.getAllVenues();
                                         <%= cu.getCreatedAt() == null ? "-" : cu.getCreatedAt().toLocalDate() %>
                                     </td>
                                     <td>
-                                        <form method="post" action="${pageContext.request.contextPath}/admin/customers" onsubmit="return confirmAction('Remove this customer? All their bookings, bills and reviews will be deleted too.')" class="inline-form">
+                                        <form method="post" action="${pageContext.request.contextPath}/admin/customers" onsubmit="return confirmAction('Remove this customer? All their bookings, bills and reviews will be deleted too.')" class="inline-form"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                             <input type="hidden" name="id" value="<%= cu.getId() %>">
                                             <button class="btn btn-danger btn-sm" type="submit">
                                                 Remove

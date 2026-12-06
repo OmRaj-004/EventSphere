@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,java.math.BigDecimal,com.eventsphere.model.*,com.eventsphere.dao.*" %>
 <%
     User host = (User) session.getAttribute("user");
@@ -51,6 +51,8 @@ long hostUnread = notificationDAO.unreadCount(host.getId(), "HOST");
                     <a href="${pageContext.request.contextPath}/" class="btn btn-outline">
                         Home
                     </a>
+                    <a href="${pageContext.request.contextPath}/host/analytics.jsp" class="btn btn-outline">Analytics</a>
+                    <a href="${pageContext.request.contextPath}/profile" class="btn btn-outline">Profile</a>
                     <a href="${pageContext.request.contextPath}/host/notifications.jsp" class="btn btn-outline">
                         Notifications
                         <% if (hostUnread > 0) { %>

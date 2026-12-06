@@ -27,6 +27,7 @@ public class VenueServlet extends HttpServlet {
         
         String action = request.getParameter("action");
         String eventType = request.getParameter("eventType");
+        String location = request.getParameter("location");
         String maxCapacityStr = request.getParameter("maxCapacity");
         String priceRangeStr = request.getParameter("priceRange");
         String venueIdStr = request.getParameter("id");
@@ -67,7 +68,8 @@ public class VenueServlet extends HttpServlet {
 
             }
 
-            boolean filtering = (maxCapacity != null && maxCapacity > 0) || priceRange != null || (eventType != null && !eventType.isBlank());
+            boolean filtering = (maxCapacity != null && maxCapacity > 0) || priceRange != null
+                    || (eventType != null && !eventType.isBlank()) || (location != null && !location.isBlank());
             int page = 1;
             try {
                 page = Math.max(1, Integer.parseInt(request.getParameter("page")));
@@ -77,7 +79,7 @@ public class VenueServlet extends HttpServlet {
             final int pageSize = 9;
             long totalVenues;
             if (filtering) {
-                venues = venueDAO.searchVenues(eventType, maxCapacity, priceRange);
+                venues = venueDAO.searchVenues(eventType, location, maxCapacity, priceRange);
                 totalVenues = venues.size();
             } else {
                 totalVenues = venueDAO.countAvailableVenues();
@@ -92,6 +94,7 @@ public class VenueServlet extends HttpServlet {
 
             request.setAttribute("venues", venues);
             request.setAttribute("eventType", eventType);
+            request.setAttribute("location", location);
             request.setAttribute("maxCapacity", maxCapacityStr);
             request.setAttribute("priceRange", priceRangeStr);
             request.setAttribute("currentPage", page);

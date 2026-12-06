@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*,com.eventsphere.dao.*,com.eventsphere.util.EscapeUtil" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -262,14 +262,14 @@ final int BK_SIZE = 15;
                                     <td>
                                         <% if ("PENDING".equals(booking.getStatus())) { %>
                                             <div class="bk-actions">
-                                                <form method="post" action="${pageContext.request.contextPath}/admin/bookings" onsubmit="return confirmAction('Approve booking <%= booking.getBookingNumber() %> ?')">
+                                                <form method="post" action="${pageContext.request.contextPath}/admin/bookings" onsubmit="return confirmAction('Approve booking <%= booking.getBookingNumber() %><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>"> ?')">
                                                     <input type="hidden" name="id" value="<%= booking.getId() %>">
                                                     <input type="hidden" name="action" value="approve">
                                                     <button class="btn btn-success btn-sm" type="submit">
                                                         Approve
                                                     </button>
                                                 </form>
-                                                <form method="post" action="${pageContext.request.contextPath}/admin/bookings" onsubmit="return confirmAction('Reject booking <%= booking.getBookingNumber() %> ?')">
+                                                <form method="post" action="${pageContext.request.contextPath}/admin/bookings" onsubmit="return confirmAction('Reject booking <%= booking.getBookingNumber() %><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>"> ?')">
                                                     <input type="hidden" name="id" value="<%= booking.getId() %>">
                                                     <input type="hidden" name="action" value="reject">
                                                     <button class="btn btn-danger btn-sm" type="submit">

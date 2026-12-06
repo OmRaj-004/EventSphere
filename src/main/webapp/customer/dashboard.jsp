@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,java.math.BigDecimal,com.eventsphere.model.*,com.eventsphere.dao.*,com.eventsphere.util.EscapeUtil" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -57,6 +57,8 @@ Event upcomingEvent = upcoming == null ? null : eventDAO.getEventById(upcoming.g
                     <a href="${pageContext.request.contextPath}/customer/feedback.jsp" class="btn btn-outline">
                         My Reviews
                     </a>
+                    <a href="${pageContext.request.contextPath}/customer/favorites" class="btn btn-outline">Favorites</a>
+                    <a href="${pageContext.request.contextPath}/profile" class="btn btn-outline">Profile</a>
                     <a href="${pageContext.request.contextPath}/customer/notifications.jsp" class="btn btn-outline">
                         Notifications
                         <%
@@ -284,7 +286,7 @@ Event upcomingEvent = upcoming == null ? null : eventDAO.getEventById(upcoming.g
                                         </td>
                                         <td>
                                             <% if ("PENDING".equals(booking.getStatus())) { %>
-                                                <form method="post" action="${pageContext.request.contextPath}/bookings" onsubmit="return confirmAction('Cancel this booking? This cannot be undone.')">
+                                                <form method="post" action="${pageContext.request.contextPath}/bookings" onsubmit="return confirmAction('Cancel this booking? This cannot be undone.')"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                                     <input type="hidden" name="action" value="cancel">
                                                     <input type="hidden" name="id" value="<%= booking.getId() %>">
                                                     <button class="btn btn-danger btn-sm" type="submit">
@@ -304,6 +306,7 @@ Event upcomingEvent = upcoming == null ? null : eventDAO.getEventById(upcoming.g
                                                 <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/bill?id=<%= booking.getId() %>">
                                                     Bill
                                                 </a>
+                                                <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/bookings/ics?id=<%= booking.getId() %>">Calendar (.ics)</a>
                                             <% } else { %>
                                                 <span class="cust-muted">
                                                     -

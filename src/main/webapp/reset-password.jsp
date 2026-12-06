@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -40,7 +40,7 @@
                                 <%= error %>
                             </div>
                         <% } %>
-                        <form method="POST" action="${pageContext.request.contextPath}/reset-password" onsubmit="return validateResetForm(this)">
+                        <form method="POST" action="${pageContext.request.contextPath}/reset-password" onsubmit="return validateResetForm(this)"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                             <input type="hidden" name="token" value="<%= request.getAttribute("token") == null ? "" : request.getAttribute("token") %>">
                             <div class="form-group">
                                 <label for="password">

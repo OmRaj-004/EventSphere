@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.eventsphere.model.Venue,com.eventsphere.model.Booking,com.eventsphere.model.Feedback" %>
 <%@ page import="com.eventsphere.dao.FeedbackDAO" %>
@@ -63,7 +63,8 @@
             </div>
         </nav>
         <main id="main" class="container venue-details-page">
-            <% if (request.getParameter("feedbackSuccess") != null) { %>
+            <% String vdOk = (String) session.getAttribute("bookingSuccess"); session.removeAttribute("bookingSuccess"); String vdErr = (String) session.getAttribute("bookingError"); session.removeAttribute("bookingError"); if (vdOk != null) { %><div class="alert alert-success"><%= EscapeUtil.e(vdOk) %></div><% } if (vdErr != null) { %><div class="alert alert-error"><%= EscapeUtil.e(vdErr) %></div><% } %>
+<% if (request.getParameter("feedbackSuccess") != null) { %>
                 <div class="alert alert-success">
                     <%= EscapeUtil.e(request.getParameter("feedbackSuccess")) %>
                 </div>
@@ -128,6 +129,7 @@
                         <a href="${pageContext.request.contextPath}/booking?venueId=<%= venue.getId() %>" class="btn btn-primary">
                             Book This Venue
                         </a>
+                    <% if ("CUSTOMER".equals(navRole) && user != null) { boolean isFav = new com.eventsphere.dao.FavoriteDAO().isFavorite(((com.eventsphere.model.User) user).getId(), venue.getId()); %><form method="post" action="${pageContext.request.contextPath}/customer/favorites" style="display:inline;margin-left:.5rem;"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>"><input type="hidden" name="venueId" value="<%= venue.getId() %>"><input type="hidden" name="returnTo" value="/venues?action=details&id=<%= venue.getId() %>"><button type="submit" class="btn btn-outline"><%= isFav ? "Saved in Favorites" : "Save to Favorites" %></button></form><% } %>
                     <% } else if (viewerIsAdmin) { %>
                         <a href="${pageContext.request.contextPath}/admin/bookings.jsp" class="btn btn-outline">
                             Manage bookings
@@ -144,6 +146,7 @@
                     for (com.eventsphere.model.Event ev : new com.eventsphere.dao.EventDAO().getEventsByVenue(venue.getId())) {
                 if (ev.getEventDate() != null && !ev.getEventDate().isBefore(java.time.LocalDate.now())) bookedDates.add(ev.getEventDate());
                     }
+                    for (com.eventsphere.dao.VenueBlackoutDAO.Blackout bo : new com.eventsphere.dao.VenueBlackoutDAO().getUpcomingByVenue(venue.getId())) { bookedDates.add(bo.date); }
             java.time.LocalDate calStart = java.time.LocalDate.now().withDayOfMonth(1);
                 %>
                 <div class="cal-grid">
@@ -224,7 +227,7 @@
             if (venueCount > 0) {
         %>
             <p class="venue-rating venue-rating-lg">
-                ★
+                â˜…
                 <%= String.format("%.1f", venueAvg) %>
                 average from
                 <%= venueCount %>
@@ -262,7 +265,7 @@
                         <%= EscapeUtil.e(feedback.getAdminReply()) %>
                     </div>
                 <% } else if (viewerIsAdmin) { %>
-                    <form method="post" action="${pageContext.request.contextPath}/admin/feedback" class="feedback-reply-form">
+                    <form method="post" action="${pageContext.request.contextPath}/admin/feedback" class="feedback-reply-form"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                         <input type="hidden" name="id" value="<%= feedback.getId() %>">
                         <input type="hidden" name="returnTo" value="/venues?action=details&id=<%= venue.getId() %>">
                         <input type="text" name="reply" maxlength="2000" placeholder="Write a host reply..." required>

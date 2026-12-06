@@ -112,8 +112,10 @@ Smallest high-value builds: #5 (payment status transitions) and
 #7 (wiring the existing rating DAO method into two JSPs).
 
 ================================================================
- PART 2 - NEXT ROADMAP (reported 2026-10-10, none built yet)
- All 20 items above are implemented and live-tested.
+ PART 2 - NEXT ROADMAP (reported 2026-10-10)
+ STATUS 2026-12-06: Items #27, #28, #29, #30, #32, #33, #36
+ plus Calendar (.ics) export, Host Analytics, Admin Security Events
+ view, and full non-multipart CSRF protection are IMPLEMENTED.
 ================================================================
 
 --------------------------------------------------------

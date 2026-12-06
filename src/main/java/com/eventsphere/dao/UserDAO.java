@@ -359,6 +359,18 @@ public class UserDAO {
         }
     }
     
+    public boolean updateFullNameForRole(int id, String role, String fullName) {
+        String table = tableForRole(role);
+        String sql = "UPDATE " + table + " SET full_name = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?";
+        try (Connection conn = DBUtil.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, fullName);
+            pstmt.setInt(2, id);
+            return pstmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
     public boolean deleteUser(int id) {
         String sql = "DELETE FROM customer_users WHERE id = ?";
         

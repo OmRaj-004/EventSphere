@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*" %>
 <%
     User multiUser = (User) session.getAttribute("user");
@@ -81,7 +81,7 @@ StringBuilder multiIds = new StringBuilder();
                     </div>
                 <% } %>
             </div>
-            <form method="post" action="${pageContext.request.contextPath}/booking" class="card" onsubmit="return validateBookingForm(this)">
+            <form method="post" action="${pageContext.request.contextPath}/booking" class="card" onsubmit="return validateBookingForm(this)"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                 <input type="hidden" name="venueIds" value="<%= multiIds %>">
                 <div class="form-group">
                     <label for="eventName">

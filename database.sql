@@ -8,6 +8,9 @@ CREATE DATABASE eventsphere;
 \c eventsphere;
 
 -- Drop old tables in correct order so a single database holds every required table
+DROP TABLE IF EXISTS waitlist;
+DROP TABLE IF EXISTS venue_blackouts;
+DROP TABLE IF EXISTS favorites;
 DROP TABLE IF EXISTS bills;
 DROP TABLE IF EXISTS feedback;
 DROP TABLE IF EXISTS bookings;
@@ -203,6 +206,47 @@ CREATE TABLE audit_logs (
     detail TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Customer favorite venues (wishlist)
+CREATE TABLE favorites (
+    id SERIAL PRIMARY KEY,
+    customer_id INTEGER NOT NULL,
+    venue_id INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (customer_id, venue_id),
+    FOREIGN KEY (customer_id) REFERENCES customer_users(id) ON DELETE CASCADE,
+    FOREIGN KEY (venue_id) REFERENCES venues(id) ON DELETE CASCADE
+);
+
+-- Host/admin blackout dates (blocks venue booking on maintenance/private dates)
+CREATE TABLE venue_blackouts (
+    id SERIAL PRIMARY KEY,
+    venue_id INTEGER NOT NULL,
+    blackout_date DATE NOT NULL,
+    reason VARCHAR(255),
+    created_by_role VARCHAR(20) NOT NULL CHECK (created_by_role IN ('ADMIN', 'HOST')),
+    created_by_id INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (venue_id, blackout_date),
+    FOREIGN KEY (venue_id) REFERENCES venues(id) ON DELETE CASCADE
+);
+
+-- Customer waitlist for already-booked or blocked venue dates
+CREATE TABLE waitlist (
+    id SERIAL PRIMARY KEY,
+    venue_id INTEGER NOT NULL,
+    customer_id INTEGER NOT NULL,
+    desired_date DATE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'WAITING' CHECK (status IN ('WAITING', 'NOTIFIED', 'CANCELLED')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (venue_id, customer_id, desired_date),
+    FOREIGN KEY (venue_id) REFERENCES venues(id) ON DELETE CASCADE,
+    FOREIGN KEY (customer_id) REFERENCES customer_users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_favorites_customer ON favorites(customer_id);
+CREATE INDEX idx_venue_blackouts_venue_date ON venue_blackouts(venue_id, blackout_date);
+CREATE INDEX idx_waitlist_venue_date ON waitlist(venue_id, desired_date, status);
 
 -- Create indexes for faster lookups
 CREATE INDEX idx_admin_users_email ON admin_users(email);

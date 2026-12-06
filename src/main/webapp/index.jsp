@@ -1,4 +1,4 @@
-<%-- EventSphere project (TYBCA) - home page: hero with venue search, live platform statistics, popular venues from the database, about section and contact form. --%>
+﻿<%-- EventSphere project (TYBCA) - home page: hero with venue search, live platform statistics, popular venues from the database, about section and contact form. --%>
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.eventsphere.model.Venue" %>
@@ -224,7 +224,7 @@
                     </div>
                     <div class="stat">
                         <strong class="stat-number">
-                            <%= heroReviews == 0 ? "-★" : String.format("%.1f★", heroAvg) %>
+                            <%= heroReviews == 0 ? "-â˜…" : String.format("%.1fâ˜…", heroAvg) %>
                         </strong>
                         <span class="stat-label">
                             Avg Rating (
@@ -281,7 +281,7 @@
                                 </div>
                                 <% if (homeCount > 0) { %>
                                     <div class="venue-rating">
-                                        ★
+                                        â˜…
                                         <%= String.format("%.1f", homeAvg) %>
                                         <span>
                                             (
@@ -294,7 +294,7 @@
                                     <%= venue.getAmenities() != null ? EscapeUtil.e(venue.getAmenities()) : "No amenities listed" %>
                                 </div>
                                 <div class="venue-rate">
-                                    ₹
+                                    â‚¹
                                     <%= String.format("%,.0f", venue.getHourlyRate()) %>
                                     /hour
                                 </div>
@@ -399,7 +399,7 @@
                                 Please fill all fields correctly (message needs at least 10 characters).
                             </div>
                         <% } %>
-                        <form class="search-form contact-form" method="post" action="${pageContext.request.contextPath}/contact">
+                        <form class="search-form contact-form" method="post" action="${pageContext.request.contextPath}/contact"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                             <div class="form-group">
                                 <label for="contactName">
                                     Your Name

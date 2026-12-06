@@ -1,4 +1,4 @@
-<%-- EventSphere project (TYBCA) - browse venues page: filter form, venue cards with ratings, multi-venue selection and pagination. --%>
+﻿<%-- EventSphere project (TYBCA) - browse venues page: filter form, venue cards with ratings, multi-venue selection and pagination. --%>
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.eventsphere.model.Venue" %>
@@ -108,6 +108,10 @@
                                 </select>
                             </div>
                             <div class="form-group">
+                                <label for="location">Location</label>
+                                <input type="text" id="location" name="location" placeholder="City or area" value="<%= EscapeUtil.e(request.getAttribute("location")) %>">
+                            </div>
+                            <div class="form-group">
                                 <label for="maxCapacity">
                                     Min Capacity
                                 </label>
@@ -138,6 +142,7 @@
                         <button type="submit" id="multiBookBtn" class="btn btn-secondary" style="display: none;" onclick="return submitMultiBooking(event)">
                             Book Selected Together
                         </button>
+                        <button type="button" id="compareBtn" class="btn btn-outline" style="display: none;" onclick="compareSelectedVenues()">Compare Selected</button>
                     </form>
                     <div class="grid grid-3">
                         <%
@@ -157,7 +162,7 @@
                                 </div>
                                 <% if (ratingCount > 0) { %>
                                     <div class="venue-rating">
-                                        ★
+                                        â˜…
                                         <%= String.format("%.1f", avgRating) %>
                                         <span>
                                             (
@@ -176,7 +181,7 @@
                                     <%= venue.getAmenities() != null ? EscapeUtil.e(venue.getAmenities()) : "No amenities" %>
                                 </div>
                                 <div class="venue-rate">
-                                    ₹
+                                    â‚¹
                                     <%= String.format("%.2f", venue.getHourlyRate()) %>
                                     /hour
                                 </div>

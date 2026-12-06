@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*,com.eventsphere.dao.*" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -75,7 +75,7 @@ PromoDAO promoDAO = new PromoDAO();
                     <h2 class="panel-title">
                         Create promo
                     </h2>
-                    <form method="post" action="${pageContext.request.contextPath}/admin/promos">
+                    <form method="post" action="${pageContext.request.contextPath}/admin/promos"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                         <input type="hidden" name="action" value="create">
                         <div class="form-group">
                             <label for="code">
@@ -153,7 +153,7 @@ PromoDAO promoDAO = new PromoDAO();
                                                 </span>
                                             </td>
                                             <td>
-                                                <form method="post" action="${pageContext.request.contextPath}/admin/promos" class="inline-form">
+                                                <form method="post" action="${pageContext.request.contextPath}/admin/promos" class="inline-form"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                                     <input type="hidden" name="action" value="toggle">
                                                     <input type="hidden" name="id" value="<%= p.getId() %>">
                                                     <% if (p.isActive()) { %>

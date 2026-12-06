@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="com.eventsphere.model.*" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -66,7 +66,7 @@ Booking booking = (Booking) request.getAttribute("booking");
                     <%= request.getAttribute("error") %>
                 </div>
             <% } %>
-            <form method="post" action="${pageContext.request.contextPath}/bookings/edit?id=<%= booking.getId() %>" class="card" onsubmit="return validateBookingForm(this)">
+            <form method="post" action="${pageContext.request.contextPath}/bookings/edit?id=<%= booking.getId() %><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">" class="card" onsubmit="return validateBookingForm(this)">
                 <div class="form-group">
                     <label for="eventName">
                         Event name

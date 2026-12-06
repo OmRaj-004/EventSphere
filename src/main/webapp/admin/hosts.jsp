@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*,com.eventsphere.dao.*" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -145,7 +145,7 @@ UserDAO userDAO = new UserDAO();
                                                 <%= venueDAO.getVenuesByHost(h.getId()).size() %>
                                             </td>
                                             <td>
-                                                <form method="post" action="${pageContext.request.contextPath}/admin/hosts" onsubmit="return confirmAction('Remove this host? Their venues stay listed.')" class="inline-form">
+                                                <form method="post" action="${pageContext.request.contextPath}/admin/hosts" onsubmit="return confirmAction('Remove this host? Their venues stay listed.')" class="inline-form"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                                     <input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                                     <input type="hidden" name="action" value="delete">
                                                     <input type="hidden" name="id" value="<%= h.getId() %>">

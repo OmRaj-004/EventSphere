@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*,com.eventsphere.dao.*" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -164,7 +164,7 @@ List<Venue> venues = new VenueDAO().getVenuesByAdmin((Integer) session.getAttrib
                                 <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/admin/venue-form.jsp?id=<%= venue.getId() %>">
                                     Edit
                                 </a>
-                                <form method="post" action="${pageContext.request.contextPath}/admin/venues" onsubmit="return confirmAction('Delete &quot;<%= venue.getName().replace("\"","") %>
+                                <form method="post" action="${pageContext.request.contextPath}/admin/venues" onsubmit="return confirmAction('Delete &quot;<%= venue.getName().replace("\"","") %><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                     &quot;? Its bookings will be affected.')">
                                     <input type="hidden" name="id" value="<%= venue.getId() %>">
                                     <input type="hidden" name="action" value="delete">

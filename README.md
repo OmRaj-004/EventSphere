@@ -102,6 +102,10 @@ Passwords are stored as BCrypt hashes (cost 12) in `password_hash`. Login verifi
 ```bash
 # Create PostgreSQL database and tables
 psql -U postgres -f database.sql
+
+# Optional: if upgrading an existing database, apply additive migrations:
+psql -U postgres -d eventsphere -f sql/migrations/V1__auth_security_events.sql
+psql -U postgres -d eventsphere -f sql/migrations/V2__extra_features.sql
 ```
 
 **Database Configuration (local defaults):**
@@ -208,19 +212,21 @@ http://localhost:8080/EventSphere
 
 ### Customer Account
 - Create via registration form
-- Browse and search venues (paginated, rated, with availability calendar)
+- Browse and search venues (by type, location, capacity, and max price — paginated, rated, with availability calendar)
+- Save favorite venues (wishlist) and compare 2–3 venues side-by-side (`/venues/compare`)
 - Create bookings (single or multi-venue) with promo codes
-- Modify pending bookings, view bills (HTML + PDF), manage reviews
-- In-app notifications, "remember me" login, self-service password reset
+- Join a waitlist for booked/blocked dates (`/waitlist`) and receive automatic notifications when a slot opens
+- Modify pending bookings (including booking date), download `.ics` calendar invites, view bills (HTML + PDF), and manage reviews
+- Self-service profile & password update (`/profile`), in-app notifications, "remember me" login, self-service password reset
 
 ### Host Account
 - Created by an admin (admin/hosts.jsp); login with role HOST
-- List and manage own venues (photo upload included)
-- View bookings for own venues; approvals stay with admins
+- List and manage own venues (photo upload included) and block maintenance/private blackout dates (`/venue-blackouts`)
+- View bookings and host earnings analytics (`/host/analytics.jsp`) for own venues; approvals stay with admins
 
 ### Admin Account
-- All venue/booking/customer/host/promo management plus analytics,
-- audit log, feedback replies, notifications and bill overviews
+- All venue/booking/customer/host/promo management plus analytics, CSV exports (`/admin/export`),
+- blackout date management, audit log, security events dashboard (`/admin/security-events.jsp`), feedback replies, notifications and bill overviews
 
 ## API Endpoints
 
@@ -459,5 +465,5 @@ For issues or questions, please refer to the project documentation or contact th
 
 ---
 
-**Last Updated**: October 14, 2026
-**Version**: 1.0.3
+**Last Updated**: December 6, 2026
+**Version**: 1.3.1

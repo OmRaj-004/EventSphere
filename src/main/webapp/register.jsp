@@ -1,4 +1,4 @@
-<%-- EventSphere project (TYBCA) - new customer registration form. Public sign-up always creates CUSTOMER accounts only. --%>
+﻿<%-- EventSphere project (TYBCA) - new customer registration form. Public sign-up always creates CUSTOMER accounts only. --%>
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">
@@ -65,7 +65,7 @@
                                 </p>
                             </div>
                         <% } %>
-                        <form method="POST" action="${pageContext.request.contextPath}/register" onsubmit="return validateForm()">
+                        <form method="POST" action="${pageContext.request.contextPath}/register" onsubmit="return validateForm()"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                             <div class="form-group">
                                 <label for="fullName">
                                     Full Name

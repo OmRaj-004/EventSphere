@@ -53,10 +53,10 @@ stored as BCrypt hashes (cost 12) in a `password_hash` column, verified with
 ```
 
 #### Model/Entity Classes (`com.eventsphere.model`: User, Venue, Event, Booking, Bill, Feedback, Notification, PromoCode, AuditLog)
-#### Data Access Objects (`com/eventsphere/dao`: User, Venue, Event, Booking, Bill, Feedback, Notification, Promo, PasswordReset, LoginToken, Audit, ...)
-#### Servlet Controllers (`com.eventsphere.servlet`: Login, Logout, Register, Venue, Contact, Feedback, FeedbackDelete, Forgot/ResetPassword, Notification)
-#### Business Controllers (`com.eventsphere.controller`: Booking, BookingEdit, Bill, PdfBill, AdminBooking, AdminVenue, AdminCustomer, AdminHost, AdminPromo, AdminFeedback, AdminAdmin, HostVenue)
-#### Filters (`com.eventsphere.filter`: Authentication, Admin, Customer, Host, RememberMe, RateLimit)
+#### Data Access Objects (`com/eventsphere/dao`: User, Venue, Event, Booking, Bill, Feedback, Notification, Promo, PasswordReset, LoginToken, Audit, AuthSecurityEvent, Favorite, VenueBlackout, Waitlist)
+#### Servlet Controllers (`com.eventsphere.servlet`: Login, Logout, Register, Venue, Compare, Contact, Feedback, FeedbackDelete, Forgot/ResetPassword, Notification, Profile)
+#### Business Controllers (`com.eventsphere.controller`: Booking, BookingEdit, BookingCalendar, Bill, PdfBill, AdminBooking, AdminVenue, AdminCustomer, AdminHost, AdminPromo, AdminFeedback, AdminAdmin, AdminExport, HostVenue, Favorite, Blackout, Waitlist)
+#### Filters (`com.eventsphere.filter`: Authentication, Admin, Customer, Host, RememberMe, AuthSecurity, Csrf)
 
 Representative responsibilities (full per-class detail lives in the source):
 - `UserDAO`: register/authenticate by role table, BCrypt verify, profile + password updates

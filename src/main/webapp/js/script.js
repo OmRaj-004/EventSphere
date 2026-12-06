@@ -1,4 +1,4 @@
-// EventSphere - Main JavaScript File
+﻿// EventSphere - Main JavaScript File
 
 // Form Validation
 function validateEmail(email) {
@@ -269,7 +269,7 @@ function initializeDatePicker() {
     });
 }
 
-// Confirm Action (styled in-page modal — replaces native confirm() dialogs)
+// Confirm Action (styled in-page modal â€” replaces native confirm() dialogs)
 function esEnsureConfirmModal() {
     if (document.getElementById('esConfirmOverlay')) return;
     document.body.insertAdjacentHTML('beforeend',
@@ -450,7 +450,7 @@ function esOpenLightbox(src, alt) {
         document.body.insertAdjacentHTML('beforeend',
             '<div id="esLightbox" class="es-lightbox" hidden>' +
             '<img id="esLightboxImg" src="" alt="Venue image enlarged">' +
-            '<button type="button" class="es-lightbox-close" aria-label="Close image viewer">✕</button></div>');
+            '<button type="button" class="es-lightbox-close" aria-label="Close image viewer">âœ•</button></div>');
         overlay = document.getElementById('esLightbox');
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay || e.target.classList.contains('es-lightbox-close')) {
@@ -559,3 +559,12 @@ document.addEventListener('DOMContentLoaded', function() {
         venueFilterForm.addEventListener('submit', esAjaxVenueSearch);
     }
 });
+
+function compareSelectedVenues() {
+    const boxes = document.querySelectorAll('.venue-pick-box:checked');
+    if (boxes.length < 2 || boxes.length > 3) { showError('Select 2 or 3 venues to compare'); return; }
+    const ids = Array.from(boxes).map(b => b.value).join(',');
+    const form = document.getElementById('multiBookForm');
+    const base = form ? form.getAttribute('action').replace(/\/booking$/, '') : '';
+    window.location.href = base + '/venues/compare?ids=' + encodeURIComponent(ids);
+}

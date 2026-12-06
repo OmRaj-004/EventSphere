@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*,com.eventsphere.dao.*" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -123,7 +123,7 @@ FeedbackDAO feedbackDAO = new FeedbackDAO();
                                     View venue
                                 </a>
                             <% } %>
-                            <form method="post" action="${pageContext.request.contextPath}/feedback/delete" onsubmit="return confirmAction('Delete this review?')" class="inline-form">
+                            <form method="post" action="${pageContext.request.contextPath}/feedback/delete" onsubmit="return confirmAction('Delete this review?')" class="inline-form"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                                 <input type="hidden" name="id" value="<%= fb.getId() %>">
                                 <button class="btn btn-danger btn-sm" type="submit">
                                     Delete

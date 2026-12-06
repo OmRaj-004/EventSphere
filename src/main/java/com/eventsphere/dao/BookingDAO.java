@@ -54,7 +54,8 @@ public class BookingDAO {
                     connection.rollback();
                     return false;
                 }
-                if (hasConflict(connection, booking.getVenueId(), event.getEventDate(), event.getStartTime(), event.getEndTime(), null)) {
+                if (new VenueBlackoutDAO().isBlackedOut(booking.getVenueId(), event.getEventDate())
+                        || hasConflict(connection, booking.getVenueId(), event.getEventDate(), event.getStartTime(), event.getEndTime(), null)) {
                     connection.rollback();
                     return false;
                 }
@@ -129,6 +130,9 @@ public class BookingDAO {
     }
 
     public boolean isVenueAvailable(int venueId, LocalDate bookingDate, LocalTime startTime, LocalTime endTime, Integer ignoredBookingId) {
+        if (new VenueBlackoutDAO().isBlackedOut(venueId, bookingDate)) {
+            return false;
+        }
         try (Connection connection = DBUtil.getConnection()) {
             return !hasConflict(connection, venueId, bookingDate, startTime, endTime, ignoredBookingId);
         } catch (SQLException exception) {
@@ -145,10 +149,23 @@ public class BookingDAO {
             if (cancelled) {
                 new BillDAO().markBillCancelled(bookingId);
                 releaseBookingPromo(bookingId);
+                notifyWaitlistForBooking(bookingId);
             }
             return cancelled;
         } catch (SQLException exception) {
             return false;
+        }
+    }
+
+    private void notifyWaitlistForBooking(int bookingId) {
+        try {
+            Booking booking = getBookingById(bookingId);
+            if (booking != null && booking.getBookingDate() != null) {
+                Venue venue = new VenueDAO().getVenueById(booking.getVenueId());
+                String venueName = venue == null ? "Venue" : venue.getName();
+                new WaitlistDAO().notifyWaitingCustomers(booking.getVenueId(), booking.getBookingDate(), venueName);
+            }
+        } catch (RuntimeException ignored) {
         }
     }
 
@@ -210,6 +227,7 @@ public class BookingDAO {
         if (rejected) {
             new BillDAO().markBillCancelled(bookingId);
             releaseBookingPromo(bookingId);
+            notifyWaitlistForBooking(bookingId);
         }
         return rejected;
     }
