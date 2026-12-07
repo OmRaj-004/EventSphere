@@ -1,4 +1,4 @@
-﻿<%-- EventSphere project (TYBCA) - browse venues page: filter form, venue cards with ratings, multi-venue selection and pagination. --%>
+<%-- EventSphere project (TYBCA) - browse venues page: filter form, venue cards with ratings, multi-venue selection and pagination. --%>
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.eventsphere.model.Venue" %>
@@ -162,7 +162,7 @@
                                 </div>
                                 <% if (ratingCount > 0) { %>
                                     <div class="venue-rating">
-                                        â˜…
+                                        ★
                                         <%= String.format("%.1f", avgRating) %>
                                         <span>
                                             (
@@ -181,7 +181,7 @@
                                     <%= venue.getAmenities() != null ? EscapeUtil.e(venue.getAmenities()) : "No amenities" %>
                                 </div>
                                 <div class="venue-rate">
-                                    â‚¹
+                                    ₹
                                     <%= String.format("%.2f", venue.getHourlyRate()) %>
                                     /hour
                                 </div>

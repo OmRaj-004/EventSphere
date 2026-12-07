@@ -1,4 +1,4 @@
-﻿<%-- EventSphere project (TYBCA) - login page with three separate forms (admin / customer / host), each posting its role. --%>
+<%-- EventSphere project (TYBCA) - login page with three separate forms (admin / customer / host), each posting its role. --%>
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">
@@ -45,7 +45,7 @@
                         <div class="alert alert-info">
                             Use this form for event administrators.
                         </div>
-                        <form class="login-form" method="POST" action="${pageContext.request.contextPath}/login" onsubmit="return validateLoginForm(this)"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
+                        <form class="login-form" method="POST" action="${pageContext.request.contextPath}/login" onsubmit="return validateLoginForm(this)">
                             <input type="hidden" name="role" value="ADMIN">
                             <div class="form-group">
                                 <label for="adminEmail">
@@ -85,7 +85,7 @@
                         <div class="alert alert-info">
                             Use this form for normal event customers.
                         </div>
-                        <form class="login-form" method="POST" action="${pageContext.request.contextPath}/login" onsubmit="return validateLoginForm(this)"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
+                        <form class="login-form" method="POST" action="${pageContext.request.contextPath}/login" onsubmit="return validateLoginForm(this)">
                             <input type="hidden" name="role" value="CUSTOMER">
                             <div class="form-group">
                                 <label for="customerEmail">
@@ -125,7 +125,7 @@
                         <div class="alert alert-info">
                             Use this form for venue hosts.
                         </div>
-                        <form class="login-form" method="POST" action="${pageContext.request.contextPath}/login" onsubmit="return validateLoginForm(this)"><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
+                        <form class="login-form" method="POST" action="${pageContext.request.contextPath}/login" onsubmit="return validateLoginForm(this)">
                             <input type="hidden" name="role" value="HOST">
                             <div class="form-group">
                                 <label for="hostEmail">

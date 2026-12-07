@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="com.eventsphere.model.Venue" %>
 <%@ page import="com.eventsphere.model.Event" %>
 <%@ page import="com.eventsphere.util.EscapeUtil" %>
@@ -61,7 +61,7 @@
                 </div>
             <% } %>
             <a href="${pageContext.request.contextPath}/venues" class="btn btn-outline mb-3">
-                â† Back to Venues
+                ← Back to Venues
             </a>
             <form id="bookingForm" method="post" action="${pageContext.request.contextPath}/booking" class="card" data-hourly-rate="<%= venue.getHourlyRate() %><input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">" onsubmit="return validateBookingForm(this)">
                 <input type="hidden" name="venueId" value="<%= venue.getId() %>">

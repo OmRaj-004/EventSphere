@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.eventsphere.model.Venue,com.eventsphere.model.Booking,com.eventsphere.model.Feedback" %>
 <%@ page import="com.eventsphere.dao.FeedbackDAO" %>
@@ -227,7 +227,7 @@
             if (venueCount > 0) {
         %>
             <p class="venue-rating venue-rating-lg">
-                â˜…
+                ★
                 <%= String.format("%.1f", venueAvg) %>
                 average from
                 <%= venueCount %>

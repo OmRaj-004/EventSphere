@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,java.math.BigDecimal,com.eventsphere.model.*,com.eventsphere.dao.*,com.eventsphere.util.EscapeUtil" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -57,8 +57,6 @@ Event upcomingEvent = upcoming == null ? null : eventDAO.getEventById(upcoming.g
                     <a href="${pageContext.request.contextPath}/customer/feedback.jsp" class="btn btn-outline">
                         My Reviews
                     </a>
-                    <a href="${pageContext.request.contextPath}/customer/favorites" class="btn btn-outline">Favorites</a>
-                    <a href="${pageContext.request.contextPath}/profile" class="btn btn-outline">Profile</a>
                     <a href="${pageContext.request.contextPath}/customer/notifications.jsp" class="btn btn-outline">
                         Notifications
                         <%
@@ -108,11 +106,11 @@ Event upcomingEvent = upcoming == null ? null : eventDAO.getEventById(upcoming.g
                 </div>
             <% } else if (okMsg != null) { %>
                 <div class="cust-toast cust-toast-success" id="flashToast">
-                    <%= okMsg %>
+                    <%= EscapeUtil.e(okMsg) %>
                 </div>
             <% } else if (errMsg != null) { %>
                 <div class="cust-toast cust-toast-error" id="flashToast">
-                    <%= errMsg %>
+                    <%= EscapeUtil.e(errMsg) %>
                 </div>
             <% } %>
             <section class="cust-stats">
@@ -354,7 +352,6 @@ Event upcomingEvent = upcoming == null ? null : eventDAO.getEventById(upcoming.g
                                 <span>
                                     &#8377;
                                 </span>
-                                Rs.
                                 <%= upcoming.getTotalAmount() %>
                             </li>
                         </ul>
@@ -386,6 +383,8 @@ Event upcomingEvent = upcoming == null ? null : eventDAO.getEventById(upcoming.g
                         <a class="btn btn-primary" href="${pageContext.request.contextPath}/venues">
                             Browse venues
                         </a>
+                        <a class="btn btn-outline" href="${pageContext.request.contextPath}/customer/favorites">Favorites</a>
+                        <a class="btn btn-outline" href="${pageContext.request.contextPath}/profile">My Profile</a>
                         <a class="btn btn-outline" href="${pageContext.request.contextPath}/">
                             Home
                         </a>

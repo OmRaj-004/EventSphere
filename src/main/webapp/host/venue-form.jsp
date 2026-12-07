@@ -177,13 +177,13 @@ Venue formVenue = (Venue) request.getAttribute("venue");
                     </button>
                 </p>
             </form>
-        <% if (venue != null) { java.util.List<com.eventsphere.dao.VenueBlackoutDAO.Blackout> blackouts = new com.eventsphere.dao.VenueBlackoutDAO().getUpcomingByVenue(venue.getId()); %>
+        <% if (isEdit) { java.util.List<com.eventsphere.dao.VenueBlackoutDAO.Blackout> blackouts = new com.eventsphere.dao.VenueBlackoutDAO().getUpcomingByVenue(formVenue.getId()); %>
 <section class="card" style="margin-top:1.5rem;">
     <h2>Blackout Dates</h2>
     <p>Block specific dates for maintenance or private events.</p>
     <form method="post" action="${pageContext.request.contextPath}/venue-blackouts" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0;">
         <input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
-        <input type="hidden" name="venueId" value="<%= venue.getId() %>">
+        <input type="hidden" name="venueId" value="<%= formVenue.getId() %>">
         <input type="date" name="blackoutDate" required min="<%= java.time.LocalDate.now() %>">
         <input type="text" name="reason" placeholder="Reason (optional)" maxlength="255">
         <button type="submit" class="btn btn-primary btn-sm">Block Date</button>
@@ -196,7 +196,7 @@ Venue formVenue = (Venue) request.getAttribute("venue");
                     <form method="post" action="${pageContext.request.contextPath}/venue-blackouts" style="margin:0;">
                         <input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
                         <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="venueId" value="<%= venue.getId() %>">
+                        <input type="hidden" name="venueId" value="<%= formVenue.getId() %>">
                         <input type="hidden" name="id" value="<%= bo.id %>">
                         <button type="submit" class="btn btn-danger btn-sm">Unblock</button>
                     </form>

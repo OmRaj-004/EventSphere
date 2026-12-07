@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,java.math.BigDecimal,com.eventsphere.model.*,com.eventsphere.dao.*" %>
 <%
     User host = (User) session.getAttribute("user");
@@ -8,7 +8,6 @@
 VenueDAO venueDAO = new VenueDAO();
     BookingDAO bookingDAO = new BookingDAO();
     EventDAO eventDAO = new EventDAO();
-    UserDAO userDAO = new UserDAO();
     NotificationDAO notificationDAO = new NotificationDAO();
     List<Venue> myVenues = venueDAO.getVenuesByHost(host.getId());
     List<Booking> myBookings = new java.util.ArrayList<Booking>();
@@ -96,11 +95,11 @@ long hostUnread = notificationDAO.unreadCount(host.getId(), "HOST");
             </div>
             <% if (okMsg != null) { %>
                 <div class="host-toast host-toast-success">
-                    <%= okMsg %>
+                    <%= com.eventsphere.util.EscapeUtil.e(okMsg) %>
                 </div>
             <% } else if (errMsg != null) { %>
                 <div class="host-toast host-toast-error">
-                    <%= errMsg %>
+                    <%= com.eventsphere.util.EscapeUtil.e(errMsg) %>
                 </div>
             <% } %>
             <section class="host-stats">

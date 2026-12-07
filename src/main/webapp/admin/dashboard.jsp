@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,java.math.BigDecimal,com.eventsphere.dao.*,com.eventsphere.model.*,com.eventsphere.util.EscapeUtil" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -8,7 +8,7 @@ VenueDAO venueDAO = new VenueDAO();
     UserDAO userDAO = new UserDAO();
     BookingDAO bookingDAO = new BookingDAO();
     EventDAO eventDAO = new EventDAO();
-    long totalVenues = venueDAO.countVenues();
+    long totalVenues = venueDAO.countAvailableVenues();
     long totalCustomers = userDAO.countCustomers();
     List<Booking> allBookings = bookingDAO.getAllBookings();
     List<Booking> pendingBookings = bookingDAO.getBookingsByStatus("PENDING");
@@ -70,8 +70,6 @@ List<Venue> allVenues = venueDAO.getAllVenues();
                     <a href="${pageContext.request.contextPath}/admin/venues.jsp" class="btn btn-outline">
                         Venues
                     </a>
-                    <a href="${pageContext.request.contextPath}/admin/security-events.jsp" class="btn btn-outline">Security</a>
-                    <a href="${pageContext.request.contextPath}/profile" class="btn btn-outline">Profile</a>
                     <a href="${pageContext.request.contextPath}/admin/analytics.jsp" class="btn btn-outline">
                         Analytics
                     </a>
@@ -460,7 +458,7 @@ List<Venue> allVenues = venueDAO.getAllVenues();
                                 </span>
                             </div>
                             <div class="venue-mini-action">
-                                <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/admin/venue-form.jsp?id=<%= v.getId() %>" title="<%= v.getHostId() != null ? "Host-owned venue: editing as admin override" : "Edit venue" %>">
+                                <a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/admin/venues?id=<%= v.getId() %>" title="<%= v.getHostId() != null ? "Host-owned venue: editing as admin override" : "Edit venue" %>">
                                     Edit
                                 </a>
                             </div>
@@ -790,6 +788,8 @@ List<Venue> allVenues = venueDAO.getAllVenues();
             <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/admins.jsp">
                 Admins
             </a>
+            <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/security-events.jsp">Security Events</a>
+            <a class="btn btn-outline" href="${pageContext.request.contextPath}/profile">My Profile</a>
             <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/venue-form.jsp">
                 + Add venue
             </a>

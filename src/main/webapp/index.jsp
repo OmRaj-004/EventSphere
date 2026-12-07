@@ -1,4 +1,4 @@
-﻿<%-- EventSphere project (TYBCA) - home page: hero with venue search, live platform statistics, popular venues from the database, about section and contact form. --%>
+<%-- EventSphere project (TYBCA) - home page: hero with venue search, live platform statistics, popular venues from the database, about section and contact form. --%>
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.eventsphere.model.Venue" %>
@@ -118,6 +118,13 @@
                         <a href="${pageContext.request.contextPath}/admin/bookings.jsp" class="btn btn-outline">
                             Review Bookings
                         </a>
+                    <% } else if (heroUser != null && "HOST".equals(heroRole)) { %>
+                        <a href="${pageContext.request.contextPath}/host/dashboard.jsp" class="btn btn-primary">
+                            Host Dashboard
+                        </a>
+                        <a href="${pageContext.request.contextPath}/host/venues" class="btn btn-outline">
+                            List a Venue
+                        </a>
                     <% } else if (heroUser != null) { %>
                         <a href="${pageContext.request.contextPath}/customer/dashboard.jsp" class="btn btn-primary">
                             My Bookings
@@ -224,7 +231,7 @@
                     </div>
                     <div class="stat">
                         <strong class="stat-number">
-                            <%= heroReviews == 0 ? "-â˜…" : String.format("%.1fâ˜…", heroAvg) %>
+                            <%= heroReviews == 0 ? "-★" : String.format("%.1f★", heroAvg) %>
                         </strong>
                         <span class="stat-label">
                             Avg Rating (
@@ -281,7 +288,7 @@
                                 </div>
                                 <% if (homeCount > 0) { %>
                                     <div class="venue-rating">
-                                        â˜…
+                                        ★
                                         <%= String.format("%.1f", homeAvg) %>
                                         <span>
                                             (
@@ -294,7 +301,7 @@
                                     <%= venue.getAmenities() != null ? EscapeUtil.e(venue.getAmenities()) : "No amenities listed" %>
                                 </div>
                                 <div class="venue-rate">
-                                    â‚¹
+                                    ₹
                                     <%= String.format("%,.0f", venue.getHourlyRate()) %>
                                     /hour
                                 </div>
@@ -477,6 +484,17 @@
                                 </li>
                                 <li>
                                     <a href="${pageContext.request.contextPath}/admin/bookings.jsp">
+                                        Manage Bookings
+                                    </a>
+                                </li>
+                            <% } else if ("HOST".equals(navRole)) { %>
+                                <li>
+                                    <a href="${pageContext.request.contextPath}/host/venues">
+                                        List Your Venue
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="${pageContext.request.contextPath}/host/dashboard.jsp">
                                         Manage Bookings
                                     </a>
                                 </li>
