@@ -46,7 +46,7 @@ stored as BCrypt hashes (cost 12) in a `password_hash` column, verified with
 ```
 ├── DBUtil.java — HikariCP pool (getConnection/closeConnection/shutdown),
 │   reads EVENTSPHERE_DB_URL/USER/PASSWORD env vars with localhost defaults
-├── MailUtil.java — SMTP integration point (disabled by default)
+├── MailUtil.java — Jakarta Mail SMTP delivery (falls back to logs/in-app when EVENTSPHERE_SMTP_HOST is unset)
 ├── TokenUtil.java — secure random tokens (password reset, remember-me)
 ├── EscapeUtil.java — HTML output escaping (XSS prevention)
 └── FormatUtil.java — date/amount formatting helpers

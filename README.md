@@ -201,14 +201,11 @@ http://localhost:8080/EventSphere
 - (customer dashboard), `feedbackDeleteSuccess/Error` (my reviews page).
 
 ### Email (SMTP) Configuration
-- Outgoing mail is **disabled by default**: password resets and contact
-- messages fall back to server logs + in-app notifications.
-- To enable real delivery, set these environment variables and add a
-- Jakarta Mail implementation:
+- Outgoing mail is **disabled by default** when `EVENTSPHERE_SMTP_HOST` is unset: password resets and contact messages fall back to server logs + in-app notifications.
+- Jakarta Mail (`org.eclipse.angus:jakarta.mail:2.0.3`) is included and `com.eventsphere.util.MailUtil.sendViaSmtp()` is implemented. To enable real delivery, set these environment variables:
 - `EVENTSPHERE_SMTP_HOST`, `EVENTSPHERE_SMTP_PORT` (default 587),
 - `EVENTSPHERE_SMTP_USER`, `EVENTSPHERE_SMTP_PASSWORD`,
 - `EVENTSPHERE_SMTP_FROM`, `EVENTSPHERE_SMTP_TLS` (default true).
-- See `com.eventsphere.util.MailUtil` for the integration point.
 
 ### Customer Account
 - Create via registration form
@@ -465,5 +462,5 @@ For issues or questions, please refer to the project documentation or contact th
 
 ---
 
-**Last Updated**: December 6, 2026
-**Version**: 1.3.1
+**Last Updated**: December 7, 2026
+**Version**: 1.3.2
