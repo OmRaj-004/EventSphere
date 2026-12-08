@@ -165,3 +165,58 @@ This guide covers end-to-end manual and HTTP testing for every feature, user rol
 | **429 Too Many Requests** | Send `> 5` POSTs/hour to `/forgot-password` or `/register` (or `> 10` in 5 min to `/login`) | Renders `/error/429.jsp` with HTTP `429` and `Retry-After` header |
 | **500 Internal Server Error** | Configured in `WEB-INF/web.xml` (`<error-code>500</error-code>`) | Renders `/error/500.jsp` without exposing stack traces or SQL errors |
 | **400 Bad Request** | Visit `/bill?id=abc`, `/bill.pdf?id=abc`, `/bookings/edit?id=abc`, or `/bookings/ics?id=abc` | HTTP `400 Bad Request` |
+
+---
+
+## 8. Master Testing Checklist
+
+### Public & Discovery
+- [ ] Home page (`/`) loads with clean `★` / `₹` rendering and no mojibake
+- [ ] Hero search submits filters to `/venues`
+- [ ] Contact form (`POST /contact`) submits and notifies admins
+- [ ] Venue listing (`/venues`) filters by type, location, capacity, and max price
+- [ ] Venue pagination (`?page=2`) and Clear Filters work
+- [ ] Side-by-side comparison (`/venues/compare?ids=...`) works for 2–3 venues
+- [ ] Venue details (`/venues?action=details&id=...`) shows availability calendar, blackout dates, and reviews
+
+### Authentication, Profile & Security
+- [ ] Registration (`/register`) validates inputs, rejects duplicate emails, creates `CUSTOMER`
+- [ ] Login (`/login`) works for Customer, Host, and Admin and shows generic error on bad credentials
+- [ ] Remember Me restores session after `JSESSIONID` is cleared
+- [ ] Forgot/Reset password (`/forgot-password`, `/reset-password`) issues single-use token without leaking it in HTTP response
+- [ ] Self-service profile (`/profile`) updates name and changes password across all roles
+- [ ] Logout (`POST /logout`) invalidates session and deletes `remember_me` cookie
+- [ ] Missing `_csrf` token on any protected `POST` returns `403 Forbidden`
+- [ ] Rapid repeated auth requests trigger `429` (`/error/429.jsp`)
+
+### Customer Workflows
+- [ ] Single-venue booking (`/booking?venueId=...`) calculates price, applies promo code, creates `PENDING` booking
+- [ ] Multi-venue booking (`/booking?venueIds=...`) creates bookings without over-redeeming promo codes
+- [ ] Edit pending booking (`/bookings/edit`) updates `events.event_date` and `bookings.booking_date`
+- [ ] Cancel pending booking (`/bookings`) cancels bill, releases promo, and notifies waitlisted customers
+- [ ] HTML bill (`/bill?id=...`) and PDF bill (`/bill.pdf?id=...`) load/download cleanly
+- [ ] Calendar export (`/bookings/ics?id=...`) downloads valid `.ics` file for approved bookings
+- [ ] Favorites (`/customer/favorites`) add/remove works from venue details and favorites page
+- [ ] Waitlist (`/waitlist`) joins customer for booked date and notifies on cancellation/rejection
+- [ ] Reviews (`/feedback`, `/feedback/delete`) and notifications (`/customer/notifications.jsp`) work
+
+### Host Workflows
+- [ ] Host dashboard (`/host/dashboard.jsp`) displays venues, bookings, and approved revenue
+- [ ] Host venue CRUD (`/host/venues`) creates, edits, uploads photos, and enforces ownership
+- [ ] Host blackout dates (`/venue-blackouts`) block/unblock dates and prevent bookings on those dates
+- [ ] Host analytics (`/host/analytics.jsp`) and notifications (`/host/notifications.jsp`) load cleanly
+
+### Admin Workflows
+- [ ] Admin dashboard (`/admin/dashboard.jsp`) KPIs match available venues and booking counts
+- [ ] Admin venue edit links (`/admin/venues?id=...` and `/admin/venue-form.jsp?id=...`) load selected venue
+- [ ] Admin booking approve/reject (`/admin/bookings`) updates status, audit log, and notifications
+- [ ] Admin blackout dates (`/venue-blackouts`) block/unblock dates on any venue
+- [ ] Admin management pages (`/admin/customers.jsp`, `/admin/hosts.jsp`, `/admin/admins.jsp`, `/admin/promos.jsp`) work without 429 on deletes
+- [ ] Admin analytics (`/admin/analytics.jsp`), CSV exports (`/admin/export?type=bookings|bills`), and security events (`/admin/security-events.jsp`) work
+
+### Error Pages & Access Control
+- [ ] Non-existent URL or missing venue ID renders `/error/404.jsp` (`404`)
+- [ ] Cross-role access (e.g. Host -> `/customer/dashboard.jsp`, Customer -> `/admin/dashboard.jsp`) returns `403`
+- [ ] Rate-limit exceeded renders `/error/429.jsp` (`429`)
+- [ ] Invalid numeric IDs (e.g. `/bill?id=abc`) return `400 Bad Request`
+- [ ] Unhandled server error renders `/error/500.jsp` (`500`) without stack trace exposure
