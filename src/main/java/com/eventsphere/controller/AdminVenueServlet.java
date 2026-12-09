@@ -50,8 +50,7 @@ public class AdminVenueServlet extends HttpServlet {
         Object adminId = request.getSession(false) == null ? null : request.getSession(false).getAttribute("userId");
         String action = request.getParameter("action");
         String idParam = request.getParameter("id");
-        boolean hasId = idParam != null && !idParam.isBlank();
-        if (hasId) {
+        if (idParam != null && !idParam.isBlank()) {
             try {
                 int id = Integer.parseInt(idParam.trim());
                 Venue existing = venueDAO.getVenueById(id);

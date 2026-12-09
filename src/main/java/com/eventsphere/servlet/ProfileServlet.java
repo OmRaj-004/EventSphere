@@ -37,7 +37,7 @@ public class ProfileServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         User user = session == null ? null : (User) session.getAttribute("user");
-        if (user == null) {
+        if (session == null || user == null) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }

@@ -71,14 +71,19 @@ public final class MailUtil {
         boolean hasAuth = user != null && !user.isBlank() && password != null && !password.isBlank();
         props.put("mail.smtp.auth", String.valueOf(hasAuth));
 
-        Session session = hasAuth
-                ? Session.getInstance(props, new Authenticator() {
-                    @Override
-                    protected PasswordAuthentication getPasswordAuthentication() {
-                        return new PasswordAuthentication(user.trim(), password);
-                    }
-                })
-                : Session.getInstance(props);
+        final Session session;
+        if (user != null && !user.isBlank() && password != null && !password.isBlank()) {
+            final String smtpUser = user.trim();
+            final String smtpPassword = password;
+            session = Session.getInstance(props, new Authenticator() {
+                @Override
+                protected PasswordAuthentication getPasswordAuthentication() {
+                    return new PasswordAuthentication(smtpUser, smtpPassword);
+                }
+            });
+        } else {
+            session = Session.getInstance(props);
+        }
 
         try {
             MimeMessage message = new MimeMessage(session);

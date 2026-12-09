@@ -40,9 +40,9 @@ public class FeedbackServlet extends HttpServlet {
             int bookingId = Integer.parseInt(request.getParameter("bookingId"));
             int rating = Integer.parseInt(request.getParameter("rating"));
             String comment = request.getParameter("comment");
-            boolean validComment = comment != null && comment.length() <= 2000;
             String photoPath = savePhoto(request);
-            boolean saved = validComment && feedbackDAO.addEligibleFeedback(user.getId(), bookingId, rating, comment.trim(), photoPath);
+            boolean saved = comment != null && comment.length() <= 2000
+                    && feedbackDAO.addEligibleFeedback(user.getId(), bookingId, rating, comment.trim(), photoPath);
             String message = saved ? "feedbackSuccess=Feedback+submitted" : "feedbackError=Unable+to+submit+feedback";
             response.sendRedirect(request.getContextPath() + "/venues?action=details&id=" + venueId + "&" + message);
         } catch (NumberFormatException exception) {
