@@ -260,21 +260,6 @@ CREATE TABLE waitlist (
     FOREIGN KEY (customer_id) REFERENCES customer_users(id) ON DELETE CASCADE
 );
 
--- 3D venue mesh hotspots for interactive floorplan exploration
-CREATE TABLE venue_hotspots (
-    id SERIAL PRIMARY KEY,
-    venue_id INT NOT NULL REFERENCES venues(id) ON DELETE CASCADE,
-    mesh_name VARCHAR(100) NOT NULL,
-    zone_title VARCHAR(150) NOT NULL,
-    zone_type VARCHAR(50),
-    capacity INT,
-    extra_hourly_rate NUMERIC(10, 2) DEFAULT 0.00,
-    description TEXT,
-    UNIQUE (venue_id, mesh_name)
-);
-
-CREATE INDEX idx_venue_hotspots_venue_id ON venue_hotspots(venue_id);
-
 CREATE INDEX idx_favorites_customer ON favorites(customer_id);
 CREATE INDEX idx_venue_blackouts_venue_date ON venue_blackouts(venue_id, blackout_date);
 CREATE INDEX idx_waitlist_venue_date ON waitlist(venue_id, desired_date, status);

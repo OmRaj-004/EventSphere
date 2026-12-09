@@ -32,24 +32,24 @@ EventSphere/
 ├── src/
 │   └── main/
 │       ├── java/com/eventsphere/      # 53 classes
-│       │   ├── model/               # Entities: User, Venue, Event, Booking, Bill,
+│       │   ├── model/               # Entities: User, Venue, VenueHotspot, Event, Booking, Bill,
 │       │   │                        #   Feedback, Notification, PromoCode, AuditLog
-│       │   ├── dao/                 # DAOs: User, Venue, Event, Booking, Bill, Feedback,
+│       │   ├── dao/                 # DAOs: User, Venue, VenueHotspot, Event, Booking, Bill, Feedback,
 │       │   │                        #   Notification, Promo, PasswordReset, LoginToken, Audit, ...
-│       │   ├── servlet/             # Login, Logout, Register, Venue, Contact, Feedback,
+│       │   ├── servlet/             # Login, Logout, Register, Venue, VenueHotspot, Contact, Feedback,
 │       │   │                        #   Forgot/ResetPassword, Notification, ...
 │       │   ├── controller/          # Booking, Admin (booking/venue/customer/host/promo/
-│       │   │                        #   feedback), Billing, PDF bills, Host venues
+│       │   │                        #   feedback), Billing, PDF bills, Host venues, VenueHotspotManage
 │       │   ├── filter/              # Authentication, Admin, Customer, Host,
 │       │   │                        #   RememberMe, RateLimit
 │       │   └── util/                # DBUtil (HikariCP), MailUtil, TokenUtil,
-│       │                            #   EscapeUtil, FormatUtil
+│       │                            #   EscapeUtil, FormatUtil, UploadUtil
 │       └── webapp/                   # 30 JSP pages
 │           ├── index.jsp            # Home page (hero search, popular venues, about, contact)
 │           ├── register.jsp         # Registration page
 │           ├── login.jsp            # Admin / customer / host login
 │           ├── venues.jsp           # Venue listing (AJAX filters, pagination, multi-select)
-│           ├── venue-details.jsp    # Details + availability calendar + reviews + lightbox
+│           ├── venue-details.jsp    # Details + 3D explorer + availability calendar + reviews + lightbox
 │           ├── booking.jsp          # Booking form (live price estimate, inline validation)
 │           ├── booking-multi.jsp    # Multi-venue booking
 │           ├── forgot-password.jsp / reset-password.jsp
@@ -59,8 +59,10 @@ EventSphere/
 │           │   └── style.css        # Global styles (~75 KB: theme, dashboards, toasts,
 │           │                        #   confirm modal, lightbox, skeletons)
 │           ├── js/
-│           │   └── script.js        # Client-side logic (~21 KB: validation, AJAX search,
-│           │                        #   confirm modal, toasts, lightbox, price estimate)
+│           │   ├── script.js        # Client-side logic (~21 KB: validation, AJAX search,
+│           │   │                    #   confirm modal, toasts, lightbox, price estimate)
+│           │   └── venue-3d.js      # Three.js .glb 3D venue explorer & hotspot raycasting
+│           ├── models/              # Uploaded / static .glb 3D venue floorplan models
 │           ├── images/              # Venue photos + vector brand logo
 │           │   ├── eventsphere-logo.svg   # Navbar logo (vector recreation of the emblem)
 │           │   ├── eventsphere-icon.svg   # Favicon (emblem mark)
@@ -106,6 +108,7 @@ psql -U postgres -f database.sql
 # Optional: if upgrading an existing database, apply additive migrations:
 psql -U postgres -d eventsphere -f sql/migrations/V1__auth_security_events.sql
 psql -U postgres -d eventsphere -f sql/migrations/V2__extra_features.sql
+psql -U postgres -d eventsphere -f sql/migrations/V3__venue_3d_hotspots.sql
 ```
 
 **Database Configuration (local defaults):**
@@ -174,7 +177,10 @@ http://localhost:8080/EventSphere
    - Fields: id, full_name, email, password_hash, created_at, updated_at
 
 3. **venues** - Available event venues
-   - Fields: id, name, description, location, max_capacity, hourly_rate, amenities, image_url, created_by, created_at, updated_at
+   - Fields: id, name, description, location, max_capacity, hourly_rate, amenities, image_url, model_url, created_by, host_id, created_at, updated_at
+
+4. **venue_hotspots** - Named 3D mesh zones inside `.glb` venue models
+   - Fields: id, venue_id, mesh_name, zone_title, zone_type, capacity, extra_hourly_rate, description
 
 3. **events** - Customer events
    - Fields: id, name, description, event_type, event_date, start_time, end_time, expected_guests, organizer_id, venue_id, status, created_at, updated_at
@@ -238,6 +244,8 @@ http://localhost:8080/EventSphere
 ### Venues
 - `GET /venues` - Browse venues with optional filters
 - `GET /venues?action=details&id={id}` - View venue details
+- `GET /api/venue-hotspot?venueId={id}&mesh={name}` - Get 3D mesh zone metadata (JSON)
+- `POST /venue-hotspots` - Add, update, or remove 3D mesh hotspot mappings (Admin/Host, CSRF-protected)
 
 ### Dashboards
 - `GET /customer/dashboard.jsp` - Customer dashboard
@@ -285,6 +293,7 @@ http://localhost:8080/EventSphere
 - AJAX venue search with skeleton placeholders and `history.pushState` (graceful fallback to full navigation)
 - Styled in-page confirm modal replacing all native `confirm()` dialogs; toast fallback replacing `alert()`
 - Venue image lightbox (click to enlarge, Esc/overlay-click to close)
+- Interactive 3D Venue Explorer (`venue-3d.js` + Three.js `GLTFLoader` / `OrbitControls`): renders `.glb` venue floorplans when `model_url` is set, with layer visibility toggles (`SEATING`, `STAGE`, `DINING`) and click-to-inspect zone hotspots
 - Date picker setup (min = today), currency/date formatting, navbar scroll effect, button loading states
 
 ### Branding
