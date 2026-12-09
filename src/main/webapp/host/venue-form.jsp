@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="com.eventsphere.model.*" %>
 <%
     User host = (User) session.getAttribute("user");
@@ -15,6 +15,7 @@ Venue formVenue = (Venue) request.getAttribute("venue");
     String vRate = isEdit && formVenue.getHourlyRate() != null ? String.valueOf(formVenue.getHourlyRate()) : "";
     String vAmen = isEdit && formVenue.getAmenities() != null ? formVenue.getAmenities() : "";
     String vImg = isEdit && formVenue.getImageUrl() != null ? formVenue.getImageUrl() : "";
+    String vModel = isEdit && formVenue.getModelUrl() != null ? formVenue.getModelUrl() : "";
     boolean vAvail = !isEdit || formVenue.isAvailable();
 %>
 <!DOCTYPE html>
@@ -160,6 +161,14 @@ Venue formVenue = (Venue) request.getAttribute("venue");
                         </label>
                         <input type="file" id="photo" name="photo" accept="image/*">
                     </div>
+                    <div class="vf-field">
+                        <label for="modelUrl">3D Model path (.glb, optional)</label>
+                        <input id="modelUrl" name="modelUrl" maxlength="255" placeholder="e.g. models/grand-banquet.glb" value="<%= com.eventsphere.util.EscapeUtil.e(vModel) %>">
+                    </div>
+                    <div class="vf-field">
+                        <label for="modelFile">Upload 3D .glb model (optional, max 25MB)</label>
+                        <input type="file" id="modelFile" name="modelFile" accept=".glb">
+                    </div>
                     <label class="vf-switch">
                         <input type="checkbox" name="available"<%= vAvail ? " checked" : "" %> >
                         <span class="vf-track">
@@ -205,6 +214,7 @@ Venue formVenue = (Venue) request.getAttribute("venue");
         </ul>
     <% } %>
 </section>
+<%@ include file="/inc/venue-hotspots-manager.jspf" %>
 <% } %>
 </main>
         <script src="${pageContext.request.contextPath}/js/script.js?v=12">

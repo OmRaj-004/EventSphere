@@ -137,6 +137,45 @@
                     <% } %>
                 </div>
             </div>
+            <%
+                if (venue.getModelUrl() != null && !venue.getModelUrl().isBlank()) {
+                    String rawModelUrl = venue.getModelUrl().trim();
+                    String resolvedModelUrl = rawModelUrl.startsWith("/") ? rawModelUrl : "/" + rawModelUrl;
+            %>
+            <section class="venue-3d-section">
+                <div class="venue-3d-header">
+                    <h3>Interactive 3D Venue Explorer</h3>
+                    <div class="layer-toggles">
+                        <label><input type="checkbox" data-layer="SEATING" checked> Seating</label>
+                        <label><input type="checkbox" data-layer="STAGE" checked> Stage &amp; AV</label>
+                        <label><input type="checkbox" data-layer="DINING" checked> Dining</label>
+                    </div>
+                </div>
+
+                <div class="venue-3d-layout">
+                    <div id="venue-3d-canvas"
+                         data-venue-id="<%= venue.getId() %>"
+                         data-model-url="<%= EscapeUtil.e(resolvedModelUrl) %>"
+                         data-context-path="">
+                    </div>
+
+                    <aside id="zone-info-card" class="dashboard-panel">
+                        <h4>Select a Zone</h4>
+                        <p>Click any stage, seating block, or dining hall inside the 3D view to inspect capacity and add-on rates.</p>
+                    </aside>
+                </div>
+            </section>
+
+            <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+                    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+                }
+            }
+            </script>
+            <script type="module" src="/js/venue-3d.js"></script>
+            <% } %>
             <section>
                 <h2>
                     Availability

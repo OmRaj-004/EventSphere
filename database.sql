@@ -66,6 +66,7 @@ CREATE TABLE venues (
     hourly_rate DECIMAL(10, 2) NOT NULL CHECK (hourly_rate >= 0),
     amenities TEXT,
     image_url VARCHAR(255),
+    model_url VARCHAR(255),
     available BOOLEAN NOT NULL DEFAULT TRUE,
     status VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE' CHECK (status IN ('AVAILABLE','MAINTENANCE','INACTIVE')),
     created_by INTEGER,
@@ -116,6 +117,21 @@ CREATE TABLE bookings (
     FOREIGN KEY (venue_id) REFERENCES venues(id) ON DELETE CASCADE,
     FOREIGN KEY (customer_id) REFERENCES customer_users(id) ON DELETE CASCADE
 );
+
+-- 3D venue mesh hotspots for interactive floorplan exploration
+CREATE TABLE venue_hotspots (
+    id SERIAL PRIMARY KEY,
+    venue_id INT NOT NULL REFERENCES venues(id) ON DELETE CASCADE,
+    mesh_name VARCHAR(100) NOT NULL,
+    zone_title VARCHAR(150) NOT NULL,
+    zone_type VARCHAR(50),
+    capacity INT,
+    extra_hourly_rate NUMERIC(10, 2) DEFAULT 0.00,
+    description TEXT,
+    UNIQUE (venue_id, mesh_name)
+);
+
+CREATE INDEX idx_venue_hotspots_venue_id ON venue_hotspots(venue_id);
 
 -- Create bills table (one invoice per booking, created with the booking)
 CREATE TABLE bills (
@@ -243,6 +259,21 @@ CREATE TABLE waitlist (
     FOREIGN KEY (venue_id) REFERENCES venues(id) ON DELETE CASCADE,
     FOREIGN KEY (customer_id) REFERENCES customer_users(id) ON DELETE CASCADE
 );
+
+-- 3D venue mesh hotspots for interactive floorplan exploration
+CREATE TABLE venue_hotspots (
+    id SERIAL PRIMARY KEY,
+    venue_id INT NOT NULL REFERENCES venues(id) ON DELETE CASCADE,
+    mesh_name VARCHAR(100) NOT NULL,
+    zone_title VARCHAR(150) NOT NULL,
+    zone_type VARCHAR(50),
+    capacity INT,
+    extra_hourly_rate NUMERIC(10, 2) DEFAULT 0.00,
+    description TEXT,
+    UNIQUE (venue_id, mesh_name)
+);
+
+CREATE INDEX idx_venue_hotspots_venue_id ON venue_hotspots(venue_id);
 
 CREATE INDEX idx_favorites_customer ON favorites(customer_id);
 CREATE INDEX idx_venue_blackouts_venue_date ON venue_blackouts(venue_id, blackout_date);

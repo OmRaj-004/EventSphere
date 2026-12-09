@@ -25,7 +25,7 @@ public class CsrfFilter implements Filter {
             "/booking", "/bookings", "/bookings/edit",
             "/admin/bookings", "/admin/customers", "/admin/promos", "/admin/feedback",
             "/feedback/delete", "/notifications", "/contact",
-            "/customer/favorites", "/venue-blackouts", "/waitlist", "/profile");
+            "/customer/favorites", "/venue-blackouts", "/venue-hotspots", "/waitlist", "/profile");
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)

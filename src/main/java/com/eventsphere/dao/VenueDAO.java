@@ -14,7 +14,7 @@ import java.util.List;
 public class VenueDAO {
 
     public boolean addVenue(Venue venue) {
-        String sql = "INSERT INTO venues (name, description, location, event_type, max_capacity, hourly_rate, amenities, image_url, available, status, created_by, host_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO venues (name, description, location, event_type, max_capacity, hourly_rate, amenities, image_url, model_url, available, status, created_by, host_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBUtil.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             pstmt.setString(1, venue.getName());
@@ -25,10 +25,11 @@ public class VenueDAO {
             pstmt.setBigDecimal(6, venue.getHourlyRate());
             pstmt.setString(7, venue.getAmenities());
             pstmt.setString(8, venue.getImageUrl());
-            pstmt.setBoolean(9, venue.isAvailable());
-            pstmt.setString(10, venue.getStatus());
-            pstmt.setObject(11, venue.getCreatedBy(), Types.INTEGER);
-            pstmt.setObject(12, venue.getHostId(), Types.INTEGER);
+            pstmt.setString(9, venue.getModelUrl());
+            pstmt.setBoolean(10, venue.isAvailable());
+            pstmt.setString(11, venue.getStatus());
+            pstmt.setObject(12, venue.getCreatedBy(), Types.INTEGER);
+            pstmt.setObject(13, venue.getHostId(), Types.INTEGER);
 
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected > 0) {
@@ -151,7 +152,7 @@ public class VenueDAO {
     }
 
     public boolean updateVenue(Venue venue) {
-        String sql = "UPDATE venues SET name = ?, description = ?, location = ?, event_type = ?, max_capacity = ?, hourly_rate = ?, amenities = ?, image_url = ?, available = ?, status = ?, host_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?";
+        String sql = "UPDATE venues SET name = ?, description = ?, location = ?, event_type = ?, max_capacity = ?, hourly_rate = ?, amenities = ?, image_url = ?, model_url = ?, available = ?, status = ?, host_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?";
         try (Connection conn = DBUtil.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, venue.getName());
             pstmt.setString(2, venue.getDescription());
@@ -161,10 +162,11 @@ public class VenueDAO {
             pstmt.setBigDecimal(6, venue.getHourlyRate());
             pstmt.setString(7, venue.getAmenities());
             pstmt.setString(8, venue.getImageUrl());
-            pstmt.setBoolean(9, venue.isAvailable());
-            pstmt.setString(10, venue.getStatus());
-            pstmt.setObject(11, venue.getHostId(), Types.INTEGER);
-            pstmt.setInt(12, venue.getId());
+            pstmt.setString(9, venue.getModelUrl());
+            pstmt.setBoolean(10, venue.isAvailable());
+            pstmt.setString(11, venue.getStatus());
+            pstmt.setObject(12, venue.getHostId(), Types.INTEGER);
+            pstmt.setInt(13, venue.getId());
             return pstmt.executeUpdate() > 0;
         } catch (SQLException exception) {
             return false;
@@ -241,6 +243,7 @@ public class VenueDAO {
         venue.setHourlyRate(rs.getBigDecimal("hourly_rate"));
         venue.setAmenities(rs.getString("amenities"));
         venue.setImageUrl(rs.getString("image_url"));
+        venue.setModelUrl(rs.getString("model_url"));
         venue.setAvailable(rs.getBoolean("available"));
         venue.setStatus(rs.getString("status"));
         venue.setCreatedBy((Integer) rs.getObject("created_by"));
@@ -259,6 +262,6 @@ public class VenueDAO {
     }
 
     private String venueSelect(String suffix) {
-        return "SELECT id, name, description, location, event_type, max_capacity, hourly_rate, amenities, image_url, available, status, created_by, host_id, created_at, updated_at FROM venues" + suffix;
+        return "SELECT id, name, description, location, event_type, max_capacity, hourly_rate, amenities, image_url, model_url, available, status, created_by, host_id, created_at, updated_at FROM venues" + suffix;
     }
 }

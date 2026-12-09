@@ -18,6 +18,7 @@ Venue formVenue = (Venue) request.getAttribute("venue");
     String vRate = isEdit && formVenue.getHourlyRate() != null ? String.valueOf(formVenue.getHourlyRate()) : "";
     String vAmen = isEdit && formVenue.getAmenities() != null ? formVenue.getAmenities() : "";
     String vImg = isEdit && formVenue.getImageUrl() != null ? formVenue.getImageUrl() : "";
+    String vModel = isEdit && formVenue.getModelUrl() != null ? formVenue.getModelUrl() : "";
     String vStatus = isEdit ? formVenue.getStatus() : "AVAILABLE";
     boolean vAvail = !isEdit || formVenue.isAvailable();
 %>
@@ -219,6 +220,18 @@ Venue formVenue = (Venue) request.getAttribute("venue");
                                         <input type="file" id="photo" name="photo" accept="image/*">
                                     </div>
                                     <div class="vf-field">
+                                        <label for="modelUrl">
+                                            3D Model path (.glb, optional)
+                                        </label>
+                                        <input id="modelUrl" name="modelUrl" maxlength="255" placeholder="e.g. models/grand-banquet.glb" value="<%= EscapeUtil.e(vModel) %>">
+                                    </div>
+                                    <div class="vf-field">
+                                        <label for="modelFile">
+                                            Or upload 3D .glb model (max 25MB)
+                                        </label>
+                                        <input type="file" id="modelFile" name="modelFile" accept=".glb">
+                                    </div>
+                                    <div class="vf-field">
                                         <label for="status">
                                             Status
                                         </label>
@@ -341,6 +354,7 @@ Venue formVenue = (Venue) request.getAttribute("venue");
         </ul>
     <% } %>
 </section>
+<%@ include file="/inc/venue-hotspots-manager.jspf" %>
 <% } %>
 </main>
         <script src="${pageContext.request.contextPath}/js/script.js?v=12">

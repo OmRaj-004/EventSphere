@@ -1,4 +1,4 @@
-﻿/* EventSphere - Main Stylesheet */
+/* EventSphere - Main Stylesheet */
 
 * {
     margin: 0;
@@ -5307,5 +5307,100 @@ textarea:disabled,
 .cust-banner .cust-sub,
 .host-banner .host-sub {
     color: rgba(255, 255, 255, 0.8);
+}
+
+/* Interactive 3D Venue Explorer */
+.venue-3d-section {
+    margin: var(--space-6) 0;
+}
+
+.venue-3d-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.venue-3d-header h3 {
+    margin: 0;
+}
+
+.layer-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+}
+
+.layer-toggles label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+}
+
+.venue-3d-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-4);
+    min-height: 420px;
+}
+
+#venue-3d-canvas {
+    width: 100%;
+    min-height: 420px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-color, #e2e8f0);
+    background: #f4f6f9;
+}
+
+.dashboard-panel {
+    background: #ffffff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.06));
+}
+
+.dashboard-panel h4 {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-2);
+}
+
+.dashboard-panel ul {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-3) 0 0;
+}
+
+.dashboard-panel li {
+    padding: 0.35rem 0;
+    border-top: 1px solid #f1f5f9;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.1);
+    color: #1d4ed8;
+    text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+    .venue-3d-layout {
+        grid-template-columns: 1fr;
+    }
+
+    #venue-3d-canvas {
+        min-height: 320px;
+    }
 }
 

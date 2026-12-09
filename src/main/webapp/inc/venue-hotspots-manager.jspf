@@ -1,0 +1,66 @@
+<%
+    java.util.List<com.eventsphere.model.VenueHotspot> hotspots = new com.eventsphere.dao.VenueHotspotDAO().findByVenueId(formVenue.getId());
+%>
+<section class="card" style="margin-top:1.5rem;">
+    <h2>3D Zone Hotspots</h2>
+    <p>Map named meshes inside the venue's <code>.glb</code> model (e.g. <code>main_stage</code>, <code>vip_seating</code>, <code>buffet_hall</code>) to interactive zone details.</p>
+    <form method="post" action="${pageContext.request.contextPath}/venue-hotspots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem;margin:1rem 0;align-items:end;">
+        <input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
+        <input type="hidden" name="venueId" value="<%= formVenue.getId() %>">
+        <div>
+            <label for="hs-mesh">Mesh Name *</label>
+            <input id="hs-mesh" type="text" name="meshName" required maxlength="100" placeholder="e.g. seating_vip">
+        </div>
+        <div>
+            <label for="hs-title">Zone Title *</label>
+            <input id="hs-title" type="text" name="zoneTitle" required maxlength="150" placeholder="e.g. VIP Seating">
+        </div>
+        <div>
+            <label for="hs-type">Zone Type</label>
+            <select id="hs-type" name="zoneType">
+                <option value="SEATING">SEATING</option>
+                <option value="STAGE">STAGE</option>
+                <option value="DINING">DINING</option>
+                <option value="AV_BOOTH">AV_BOOTH</option>
+            </select>
+        </div>
+        <div>
+            <label for="hs-cap">Capacity</label>
+            <input id="hs-cap" type="number" name="capacity" min="0" value="0">
+        </div>
+        <div>
+            <label for="hs-rate">Add-on Rate (&#8377;/hr)</label>
+            <input id="hs-rate" type="number" name="extraHourlyRate" min="0" step="0.01" value="0.00">
+        </div>
+        <div style="grid-column:1 / -1;">
+            <label for="hs-desc">Description</label>
+            <input id="hs-desc" type="text" name="description" maxlength="500" placeholder="Short details shown when a customer clicks this zone">
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Hotspot</button>
+        </div>
+    </form>
+    <% if (!hotspots.isEmpty()) { %>
+        <ul style="list-style:none;padding:0;">
+            <% for (com.eventsphere.model.VenueHotspot hs : hotspots) { %>
+                <li style="display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem 0;border-bottom:1px solid #e2e8f0;">
+                    <span>
+                        <strong><%= com.eventsphere.util.EscapeUtil.e(hs.getZoneTitle()) %></strong>
+                        <code><%= com.eventsphere.util.EscapeUtil.e(hs.getMeshName()) %></code>
+                        <% if (hs.getZoneType() != null) { %>
+                            <span class="status-pill"><%= com.eventsphere.util.EscapeUtil.e(hs.getZoneType()) %></span>
+                        <% } %>
+                        &mdash; Cap: <%= hs.getCapacity() %>, +&#8377;<%= hs.getExtraHourlyRate() != null ? hs.getExtraHourlyRate() : "0.00" %>/hr
+                    </span>
+                    <form method="post" action="${pageContext.request.contextPath}/venue-hotspots" style="margin:0;">
+                        <input type="hidden" name="_csrf" value="<%= com.eventsphere.util.EscapeUtil.e(session.getAttribute("eventsphere.csrf.token")) %>">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="venueId" value="<%= formVenue.getId() %>">
+                        <input type="hidden" name="id" value="<%= hs.getId() %>">
+                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </li>
+            <% } %>
+        </ul>
+    <% } %>
+</section>

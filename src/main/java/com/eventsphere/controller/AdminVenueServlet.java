@@ -3,6 +3,7 @@ package com.eventsphere.controller;
 import com.eventsphere.dao.AuditDAO;
 import com.eventsphere.dao.VenueDAO;
 import com.eventsphere.model.Venue;
+import com.eventsphere.util.UploadUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -21,7 +22,7 @@ import java.util.UUID;
 // here with 403 - only the host himself may change them. Venue
 // photos can be uploaded (max 5MB, images only) or picked by URL.
 @WebServlet("/admin/venues")
-@MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 6 * 1024 * 1024)
+@MultipartConfig(maxFileSize = 25 * 1024 * 1024, maxRequestSize = 30 * 1024 * 1024)
 public class AdminVenueServlet extends HttpServlet {
     private final VenueDAO venueDAO = new VenueDAO();
 
@@ -99,6 +100,7 @@ public class AdminVenueServlet extends HttpServlet {
         venue.setAmenities(request.getParameter("amenities"));
         String uploaded = saveUpload(request);
         venue.setImageUrl(uploaded != null ? uploaded : request.getParameter("imageUrl"));
+        venue.setModelUrl(UploadUtil.resolveModelUrl(request, getServletContext(), "venue"));
         venue.setAvailable("AVAILABLE".equalsIgnoreCase(request.getParameter("status")) || request.getParameter("available") != null);
         venue.setStatus(request.getParameter("status") == null || request.getParameter("status").isBlank() ? "AVAILABLE" : request.getParameter("status"));
         venue.setCreatedBy((Integer) request.getSession(false).getAttribute("userId"));

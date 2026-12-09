@@ -18,6 +18,7 @@ public class Venue {
     private BigDecimal hourlyRate;
     private String amenities;
     private String imageUrl;
+    private String modelUrl;
     private boolean available = true;
     private String status = "AVAILABLE";
     private Integer createdBy;
@@ -106,6 +107,14 @@ public class Venue {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getModelUrl() {
+        return modelUrl;
+    }
+
+    public void setModelUrl(String modelUrl) {
+        this.modelUrl = modelUrl;
     }
 
     public boolean isAvailable() {

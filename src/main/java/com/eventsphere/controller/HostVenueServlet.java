@@ -4,6 +4,7 @@ import com.eventsphere.dao.AuditDAO;
 import com.eventsphere.dao.VenueDAO;
 import com.eventsphere.model.User;
 import com.eventsphere.model.Venue;
+import com.eventsphere.util.UploadUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -23,7 +24,7 @@ import java.util.UUID;
 // matches the logged-in host; anything else gets 403. Works just
 // like the admin venue servlet but scoped to one owner.
 @WebServlet("/host/venues")
-@MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 6 * 1024 * 1024)
+@MultipartConfig(maxFileSize = 25 * 1024 * 1024, maxRequestSize = 30 * 1024 * 1024)
 public class HostVenueServlet extends HttpServlet {
     private final VenueDAO venueDAO = new VenueDAO();
 
@@ -128,6 +129,7 @@ public class HostVenueServlet extends HttpServlet {
             String imageUrl = request.getParameter("imageUrl");
             String uploaded = saveUpload(request);
             venue.setImageUrl(uploaded != null ? uploaded : imageUrl);
+            venue.setModelUrl(UploadUtil.resolveModelUrl(request, getServletContext(), "host"));
             venue.setAvailable(request.getParameter("available") != null);
             venue.setStatus("AVAILABLE");
             venue.setCreatedBy(null);
