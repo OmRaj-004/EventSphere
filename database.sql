@@ -309,13 +309,33 @@ INSERT INTO promocodes (code, percent_off, max_uses) VALUES
 ('FESTIVE20', 20, 50);
 
 -- Insert venues (all AVAILABLE so they are bookable right after setup)
-INSERT INTO venues (name, description, location, event_type, max_capacity, hourly_rate, amenities, image_url, available, status, created_by) VALUES
-('Grand Ballroom', 'Elegant ballroom perfect for weddings and corporate events', '123 Main Street, Downtown', 'WEDDING', 500, 2500.00, 'AC, Parking, Catering, Stage', '/images/grand-ballroom.jpg', TRUE, 'AVAILABLE', 1),
-('Riverside Garden', 'Beautiful outdoor garden venue with scenic views', '456 Park Avenue, Riverside', 'PARTY', 300, 1500.00, 'Garden, Parking, Lighting, Bar', '/images/riverside-garden.jpg', TRUE, 'AVAILABLE', 1),
-('Modern Conference Hall', 'State-of-the-art conference facility', '789 Tech Plaza, Business District', 'CONFERENCE', 200, 1200.00, 'Projectors, Microphones, WiFi, Breakout Rooms', '/images/conference-hall.jpg', TRUE, 'AVAILABLE', 1),
-('Crystal Palace Banquet', 'Luxury air-conditioned banquet hall with elegant interiors, perfect for weddings and grand receptions', '12 MG Road, Camp, Pune', 'WEDDING', 800, 5000.00, 'AC, Parking, Catering, Stage, Bridal Suite', '/images/crystal-banquet.jpg', TRUE, 'AVAILABLE', 1),
-('Sunset Rooftop Terrace', 'Open-air rooftop venue with city skyline views, ideal for evening parties and celebrations', '45 Skyline Road, Koregaon Park, Pune', 'PARTY', 150, 2000.00, 'Rooftop, Lighting, Bar, Music System', '/images/sunset-terrace.jpg', TRUE, 'AVAILABLE', 1),
-('Emerald Convention Center', 'Large modern convention facility with breakout rooms for conferences and corporate summits', '78 IT Park, Hinjewadi, Pune', 'CORPORATE', 1000, 3500.00, 'Projectors, WiFi, Breakout Rooms, Cafeteria', '/images/emerald-arena.jpg', TRUE, 'AVAILABLE', 1);
+INSERT INTO venues (name, description, location, event_type, max_capacity, hourly_rate, amenities, image_url, model_url, available, status, created_by) VALUES
+('Grand Ballroom', 'Elegant ballroom perfect for weddings and corporate events', '123 Main Street, Downtown', 'WEDDING', 500, 2500.00, 'AC, Parking, Catering, Stage', '/images/grand-ballroom.jpg', 'models/grand-ballroom.glb', TRUE, 'AVAILABLE', 1),
+('Riverside Garden', 'Beautiful outdoor garden venue with scenic views', '456 Park Avenue, Riverside', 'PARTY', 300, 1500.00, 'Garden, Parking, Lighting, Bar', '/images/riverside-garden.jpg', 'models/riverside-garden.glb', TRUE, 'AVAILABLE', 1),
+('Modern Conference Hall', 'State-of-the-art conference facility', '789 Tech Plaza, Business District', 'CONFERENCE', 200, 1200.00, 'Projectors, Microphones, WiFi, Breakout Rooms', '/images/conference-hall.jpg', 'models/modern-conference-hall.glb', TRUE, 'AVAILABLE', 1),
+('Crystal Palace Banquet', 'Luxury air-conditioned banquet hall with elegant interiors, perfect for weddings and grand receptions', '12 MG Road, Camp, Pune', 'WEDDING', 800, 5000.00, 'AC, Parking, Catering, Stage, Bridal Suite', '/images/crystal-banquet.jpg', 'models/crystal-palace-banquet.glb', TRUE, 'AVAILABLE', 1),
+('Sunset Rooftop Terrace', 'Open-air rooftop venue with city skyline views, ideal for evening parties and celebrations', '45 Skyline Road, Koregaon Park, Pune', 'PARTY', 150, 2000.00, 'Rooftop, Lighting, Bar, Music System', '/images/sunset-terrace.jpg', 'models/sunset-rooftop-terrace.glb', TRUE, 'AVAILABLE', 1),
+('Emerald Convention Center', 'Large modern convention facility with breakout rooms for conferences and corporate summits', '78 IT Park, Hinjewadi, Pune', 'CORPORATE', 1000, 3500.00, 'Projectors, WiFi, Breakout Rooms, Cafeteria', '/images/emerald-arena.jpg', 'models/emerald-convention-center.glb', TRUE, 'AVAILABLE', 1);
+
+-- Insert 3D interactive hotspots for seeded venues
+INSERT INTO venue_hotspots (venue_id, mesh_name, zone_title, zone_type, capacity, extra_hourly_rate, description)
+SELECT
+    v.id,
+    h.mesh_name,
+    h.zone_title,
+    h.zone_type,
+    GREATEST(10, ROUND(v.max_capacity * h.cap_ratio)::INT),
+    h.extra_rate,
+    h.description
+FROM venues v
+CROSS JOIN (
+    VALUES
+        ('STAGE_Main', 'Main Stage & Backdrop', 'STAGE', 0.05, 500.00, 'Elevated primary stage with lighting rig and central focal backdrop.'),
+        ('STAGE_AV_Booth', 'AV & Sound Control Booth', 'AV_BOOTH', 0.02, 350.00, 'Dedicated audio-visual mixing, projection, and lighting control station.'),
+        ('SEATING_VIP', 'VIP Lounge & Front Seating', 'SEATING', 0.20, 400.00, 'Premium front-row seating and reserved VIP hospitality area.'),
+        ('SEATING_Main', 'Main Guest Seating', 'SEATING', 0.65, 0.00, 'Primary guest seating layout included in the base venue booking.'),
+        ('DINING_Hall', 'Dining & Refreshment Zone', 'DINING', 0.30, 300.00, 'Catering, buffet service counters, and beverage station.')
+) AS h(mesh_name, zone_title, zone_type, cap_ratio, extra_rate, description);
 
 -- Insert sample events (times/guests for ids 3-4 inferred from booking totals)
 INSERT INTO events (name, description, event_type, event_date, start_time, end_time, expected_guests, organizer_id, venue_id, status) VALUES
