@@ -21,7 +21,7 @@ public class FavoriteServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         User user = session == null ? null : (User) session.getAttribute("user");
-        if (user == null || !user.isCustomer()) {
+        if (session == null || user == null || !user.isCustomer()) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
@@ -33,7 +33,7 @@ public class FavoriteServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         HttpSession session = request.getSession(false);
         User user = session == null ? null : (User) session.getAttribute("user");
-        if (user == null || !user.isCustomer()) {
+        if (session == null || user == null || !user.isCustomer()) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
