@@ -1,6 +1,5 @@
 package com.eventsphere.controller;
 
-import com.eventsphere.dao.BillDAO;
 import com.eventsphere.dao.BookingDAO;
 import com.eventsphere.dao.EventDAO;
 import com.eventsphere.dao.NotificationDAO;
@@ -16,9 +15,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
@@ -35,7 +31,6 @@ public class BookingEditServlet extends HttpServlet {
     private final BookingDAO bookingDAO = new BookingDAO();
     private final EventDAO eventDAO = new EventDAO();
     private final VenueDAO venueDAO = new VenueDAO();
-    private final BillDAO billDAO = new BillDAO();
     private final NotificationDAO notificationDAO = new NotificationDAO();
 
     @Override

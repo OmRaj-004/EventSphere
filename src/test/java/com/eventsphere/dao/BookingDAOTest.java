@@ -151,14 +151,11 @@ class BookingDAOTest {
                         return null;
                     }
                     if ("next".equals(method.getName())) {
-                        if (sql.contains("FROM venues")) {
-                            return row[0]++ == 0;
-                        }
                         if (sql.contains("FROM venue_blackouts")) {
                             return false;
                         }
-                        if (sql.contains("COUNT(*)")) {
-                            return row[0]++ == 0;
+                        if (sql.contains("FROM bookings b JOIN events")) {
+                            return hasConflict && row[0]++ == 0;
                         }
                         return row[0]++ == 0;
                     }

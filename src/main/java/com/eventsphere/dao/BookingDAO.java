@@ -78,7 +78,7 @@ public class BookingDAO {
                     connection.rollback();
                     return false;
                 }
-                if (new VenueBlackoutDAO().isBlackedOut(booking.getVenueId(), event.getEventDate())
+                if (isVenueBlackedOut(connection, booking.getVenueId(), event.getEventDate())
                         || hasConflict(connection, booking.getVenueId(), event.getEventDate(), event.getStartTime(), event.getEndTime(), null)) {
                     connection.rollback();
                     return false;
@@ -178,7 +178,7 @@ public class BookingDAO {
                     connection.rollback();
                     return false;
                 }
-                if (new VenueBlackoutDAO().isBlackedOut(booking.getVenueId(), event.getEventDate())
+                if (isVenueBlackedOut(connection, booking.getVenueId(), event.getEventDate())
                         || hasConflict(connection, booking.getVenueId(), event.getEventDate(), event.getStartTime(), event.getEndTime(), booking.getId())) {
                     connection.rollback();
                     return false;
@@ -264,6 +264,17 @@ public class BookingDAO {
             return rows;
         }
         return rows;
+    }
+
+    private boolean isVenueBlackedOut(Connection connection, int venueId, LocalDate date) throws SQLException {
+        String sql = "SELECT 1 FROM venue_blackouts WHERE venue_id = ? AND blackout_date = ? LIMIT 1";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, venueId);
+            stmt.setDate(2, Date.valueOf(date));
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 
     private boolean redeemPromoInTransaction(Connection connection, int promoId) throws SQLException {
