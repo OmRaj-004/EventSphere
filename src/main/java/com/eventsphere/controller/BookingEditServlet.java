@@ -75,17 +75,17 @@ public class BookingEditServlet extends HttpServlet {
             return;
         }
 
-        if (!bookingDAO.isVenueAvailable(venue.getId(), event.getEventDate(), event.getStartTime(), event.getEndTime(), booking.getId())) {
-            request.setAttribute("error", "This venue is not available for the selected date and time.");
-            request.setAttribute("booking", booking);
-            request.setAttribute("event", event);
-            request.setAttribute("venue", venue);
-            request.getRequestDispatcher("/customer/booking-edit.jsp").forward(request, response);
-            return;
-        }
-
-        event.setOrganizerId(booking.getCustomerId());
-        if (!eventDAO.updateEvent(event)) {
+        try {
+            if (!bookingDAO.updatePendingBookingSlot(booking, event)) {
+                request.setAttribute("error", "This venue is not available for the selected date and time.");
+                request.setAttribute("booking", booking);
+                request.setAttribute("event", event);
+                request.setAttribute("venue", venue);
+                request.getRequestDispatcher("/customer/booking-edit.jsp").forward(request, response);
+                return;
+            }
+        } catch (java.sql.SQLException exception) {
+            getServletContext().log("Booking update failed", exception);
             request.setAttribute("error", "Could not save changes. Please try again.");
             request.setAttribute("booking", booking);
             request.setAttribute("event", event);
@@ -93,18 +93,6 @@ public class BookingEditServlet extends HttpServlet {
             request.getRequestDispatcher("/customer/booking-edit.jsp").forward(request, response);
             return;
         }
-
-        long minutes = Duration.between(event.getStartTime(), event.getEndTime()).toMinutes();
-        BigDecimal hours = BigDecimal.valueOf(minutes).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
-        BigDecimal gross = venue.getHourlyRate().multiply(hours).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal discount = booking.getDiscountAmount() == null ? BigDecimal.ZERO : booking.getDiscountAmount();
-        if (discount.compareTo(gross) >= 0) {
-            discount = BigDecimal.ZERO;
-        }
-        BigDecimal total = gross.subtract(discount);
-        bookingDAO.updateBookingDetails(booking.getId(), event.getEventDate(), total, discount);
-        booking.setBookingDate(event.getEventDate());
-        billDAO.updateAmounts(booking.getId(), total, BigDecimal.ZERO);
 
         notificationDAO.create(booking.getCustomerId(), "CUSTOMER", "Booking updated",
                 "Booking " + booking.getBookingNumber() + " was updated.", "/customer/dashboard.jsp");

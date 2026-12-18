@@ -2,12 +2,6 @@ package com.eventsphere.controller;
 
 import com.eventsphere.dao.BillDAO;
 import com.eventsphere.dao.BookingDAO;
-import com.eventsphere.dao.UserDAO;
-import com.eventsphere.dao.VenueDAO;
-import com.eventsphere.model.Bill;
-import com.eventsphere.model.Booking;
-import com.eventsphere.model.User;
-import com.eventsphere.model.Venue;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,8 +17,6 @@ import java.util.List;
 public class AdminExportServlet extends HttpServlet {
     private final BookingDAO bookingDAO = new BookingDAO();
     private final BillDAO billDAO = new BillDAO();
-    private final VenueDAO venueDAO = new VenueDAO();
-    private final UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -46,17 +38,15 @@ public class AdminExportServlet extends HttpServlet {
         response.setHeader("Content-Disposition", "attachment; filename=\"eventsphere-bookings.csv\"");
         PrintWriter out = response.getWriter();
         out.println("BookingNumber,Date,Venue,Customer,Status,TotalAmount,DiscountAmount");
-        List<Booking> bookings = bookingDAO.getAllBookings();
-        for (Booking b : bookings) {
-            Venue v = venueDAO.getVenueById(b.getVenueId());
-            User c = userDAO.getCustomerById(b.getCustomerId());
-            out.println(csv(b.getBookingNumber()) + ","
-                    + csv(String.valueOf(b.getBookingDate())) + ","
-                    + csv(v == null ? "" : v.getName()) + ","
-                    + csv(c == null ? "" : c.getFullName()) + ","
-                    + csv(b.getStatus()) + ","
-                    + csv(String.valueOf(b.getTotalAmount())) + ","
-                    + csv(String.valueOf(b.getDiscountAmount())));
+        List<BookingDAO.BookingExportRow> bookings = bookingDAO.getAllBookingsForExport();
+        for (BookingDAO.BookingExportRow b : bookings) {
+            out.println(csv(b.bookingNumber()) + ","
+                    + csv(String.valueOf(b.bookingDate())) + ","
+                    + csv(b.venueName()) + ","
+                    + csv(b.customerName()) + ","
+                    + csv(b.status()) + ","
+                    + csv(String.valueOf(b.totalAmount())) + ","
+                    + csv(String.valueOf(b.discountAmount())));
         }
     }
 
@@ -65,16 +55,15 @@ public class AdminExportServlet extends HttpServlet {
         response.setHeader("Content-Disposition", "attachment; filename=\"eventsphere-bills.csv\"");
         PrintWriter out = response.getWriter();
         out.println("BillNumber,BookingId,Customer,Subtotal,AdvancePaid,BalanceDue,Status");
-        List<Bill> bills = billDAO.getAllBills();
-        for (Bill bill : bills) {
-            User c = userDAO.getCustomerById(bill.getCustomerId());
-            out.println(csv(bill.getBillNumber()) + ","
-                    + bill.getBookingId() + ","
-                    + csv(c == null ? "" : c.getFullName()) + ","
-                    + csv(String.valueOf(bill.getSubtotal())) + ","
-                    + csv(String.valueOf(bill.getAdvancePaid())) + ","
-                    + csv(String.valueOf(bill.getBalanceDue())) + ","
-                    + csv(bill.getStatus()));
+        List<BillDAO.BillExportRow> bills = billDAO.getAllBillsForExport();
+        for (BillDAO.BillExportRow bill : bills) {
+            out.println(csv(bill.billNumber()) + ","
+                    + bill.bookingId() + ","
+                    + csv(bill.customerName()) + ","
+                    + csv(String.valueOf(bill.subtotal())) + ","
+                    + csv(String.valueOf(bill.advancePaid())) + ","
+                    + csv(String.valueOf(bill.balanceDue())) + ","
+                    + csv(bill.status()));
         }
     }
 

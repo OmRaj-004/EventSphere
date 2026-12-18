@@ -21,10 +21,10 @@ public class CsrfFilter implements Filter {
 
     private static final Set<String> PROTECTED_PATHS = Set.of(
             "/login", "/register", "/forgot-password", "/reset-password",
-            "/logout", "/admin/admins", "/admin/hosts",
-            "/booking", "/bookings", "/bookings/edit",
+            "/logout", "/admin/admins", "/admin/hosts", "/admin/venues",
+            "/host/venues", "/booking", "/bookings", "/bookings/edit",
             "/admin/bookings", "/admin/customers", "/admin/promos", "/admin/feedback",
-            "/feedback/delete", "/notifications", "/contact",
+            "/feedback", "/feedback/delete", "/notifications", "/contact",
             "/customer/favorites", "/venue-blackouts", "/venue-hotspots", "/waitlist", "/profile");
 
     @Override
@@ -32,23 +32,37 @@ public class CsrfFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
-        HttpSession session = httpRequest.getSession();
-        CsrfTokenService.ensureToken(session);
+        String path = httpRequest.getServletPath() == null ? "" : httpRequest.getServletPath();
+        if (isStaticAsset(path)) {
+            chain.doFilter(request, response);
+            return;
+        }
 
         String method = httpRequest.getMethod() == null ? "" : httpRequest.getMethod().toUpperCase(Locale.ROOT);
         boolean safe = method.equals("GET") || method.equals("HEAD") || method.equals("OPTIONS");
-        String path = httpRequest.getServletPath() == null ? "" : httpRequest.getServletPath();
 
         if (!safe && PROTECTED_PATHS.contains(path)) {
+            HttpSession session = httpRequest.getSession(false);
             String submitted = httpRequest.getParameter(CsrfTokenService.PARAMETER_NAME);
             if (submitted == null) {
                 submitted = httpRequest.getHeader(CsrfTokenService.HEADER_NAME);
             }
-            if (!CsrfTokenService.isValid(session, submitted)) {
+            if (session == null || !CsrfTokenService.isValid(session, submitted)) {
                 httpResponse.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid request.");
                 return;
             }
+        } else if (safe && !path.startsWith("/api/")) {
+            CsrfTokenService.ensureToken(httpRequest.getSession(true));
         }
         chain.doFilter(request, response);
+    }
+
+    static boolean isStaticAsset(String path) {
+        return path.startsWith("/css/")
+                || path.startsWith("/js/")
+                || path.startsWith("/images/")
+                || path.startsWith("/models/")
+                || path.equals("/favicon.ico")
+                || path.equals("/robots.txt");
     }
 }

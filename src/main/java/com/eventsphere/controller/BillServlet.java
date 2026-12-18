@@ -30,10 +30,21 @@ import java.time.Duration;
 // customers can never open each other's bills.
 @WebServlet("/bill")
 public class BillServlet extends HttpServlet {
-    private final BookingDAO bookingDAO = new BookingDAO();
-    private final EventDAO eventDAO = new EventDAO();
-    private final VenueDAO venueDAO = new VenueDAO();
-    private final BillDAO billDAO = new BillDAO();
+    private final BookingDAO bookingDAO;
+    private final EventDAO eventDAO;
+    private final VenueDAO venueDAO;
+    private final BillDAO billDAO;
+
+    public BillServlet() {
+        this(new BookingDAO(), new EventDAO(), new VenueDAO(), new BillDAO());
+    }
+
+    public BillServlet(BookingDAO bookingDAO, EventDAO eventDAO, VenueDAO venueDAO, BillDAO billDAO) {
+        this.bookingDAO = bookingDAO;
+        this.eventDAO = eventDAO;
+        this.venueDAO = venueDAO;
+        this.billDAO = billDAO;
+    }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)

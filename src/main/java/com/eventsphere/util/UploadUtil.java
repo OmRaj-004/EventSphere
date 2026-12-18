@@ -57,7 +57,7 @@ public final class UploadUtil {
     }
 
     /**
-     * Resolves the final modelUrl from an uploaded file or a manual path input.
+     * Resolves the final modelUrl from an uploaded file or a validated manual path/URL input.
      */
     public static String resolveModelUrl(HttpServletRequest request, ServletContext context, String prefix)
             throws IOException {
@@ -70,6 +70,26 @@ public final class UploadUtil {
             return null;
         }
         String trimmed = manual.trim();
-        return trimmed.length() > 255 ? trimmed.substring(0, 255) : trimmed;
+        if (trimmed.length() > 255) {
+            trimmed = trimmed.substring(0, 255);
+        }
+        return isValidModelUrl(trimmed) ? trimmed : null;
+    }
+
+    /**
+     * Allows only safe relative models/*.glb paths or https:// URLs.
+     */
+    public static boolean isValidModelUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return false;
+        }
+        String lower = url.toLowerCase();
+        if (lower.startsWith("https://")) {
+            return url.length() > 8 && !url.contains(" ");
+        }
+        if (url.contains("..") || url.contains("\\") || url.contains(":")) {
+            return false;
+        }
+        return lower.startsWith("models/") && lower.endsWith(".glb") && url.length() > "models/.glb".length();
     }
 }

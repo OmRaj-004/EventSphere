@@ -20,6 +20,38 @@ import java.util.List;
 // backfill path in BillServlet covers older bookings.
 public class BillDAO {
 
+    public record BillExportRow(
+            String billNumber,
+            int bookingId,
+            String customerName,
+            BigDecimal subtotal,
+            BigDecimal advancePaid,
+            BigDecimal balanceDue,
+            String status) {}
+
+    public List<BillExportRow> getAllBillsForExport() {
+        String sql = "SELECT b.bill_number, b.booking_id, COALESCE(c.full_name, '') AS customer_name, b.subtotal, b.advance_paid, b.balance_due, b.status "
+                + "FROM bills b LEFT JOIN customer_users c ON c.id = b.customer_id ORDER BY b.created_at DESC";
+        List<BillExportRow> rows = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                rows.add(new BillExportRow(
+                        rs.getString("bill_number"),
+                        rs.getInt("booking_id"),
+                        rs.getString("customer_name"),
+                        rs.getBigDecimal("subtotal"),
+                        rs.getBigDecimal("advance_paid"),
+                        rs.getBigDecimal("balance_due"),
+                        rs.getString("status")));
+            }
+        } catch (SQLException exception) {
+            return rows;
+        }
+        return rows;
+    }
+
     public Bill getBillByBookingId(int bookingId) {
         String sql = "SELECT id, bill_number, booking_id, customer_id, subtotal, advance_paid, balance_due, status, created_at FROM bills WHERE booking_id = ?";
         try (Connection conn = DBUtil.getConnection();

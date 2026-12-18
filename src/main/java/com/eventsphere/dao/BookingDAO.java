@@ -21,6 +21,30 @@ import java.util.List;
 // so the database is never left half-updated.
 public class BookingDAO {
 
+    @FunctionalInterface
+    public interface ConnectionSupplier {
+        Connection get() throws SQLException;
+    }
+
+    public record BookingExportRow(
+            String bookingNumber,
+            LocalDate bookingDate,
+            String venueName,
+            String customerName,
+            String status,
+            BigDecimal totalAmount,
+            BigDecimal discountAmount) {}
+
+    private final ConnectionSupplier connectionSupplier;
+
+    public BookingDAO() {
+        this(DBUtil::getConnection);
+    }
+
+    public BookingDAO(ConnectionSupplier connectionSupplier) {
+        this.connectionSupplier = connectionSupplier;
+    }
+
     // Creates one full booking inside a single transaction:
     // 1. lock the venue row, 2. re-check capacity + time clash,
     // 3. insert event, 4. insert booking, 5. insert its bill.
@@ -42,7 +66,7 @@ public class BookingDAO {
             return false;
         }
 
-        try (Connection connection = DBUtil.getConnection()) {
+        try (Connection connection = connectionSupplier.get()) {
             connection.setAutoCommit(false);
             try {
                 Venue venue = getVenueForUpdate(connection, booking.getVenueId());
@@ -117,6 +141,10 @@ public class BookingDAO {
                         }
                     }
                 }
+                if (booking.getPromoId() != null && !redeemPromoInTransaction(connection, booking.getPromoId())) {
+                    connection.rollback();
+                    return false;
+                }
                 insertBillForBooking(connection, booking);
                 connection.commit();
                 return true;
@@ -129,11 +157,128 @@ public class BookingDAO {
         }
     }
 
+    public boolean updatePendingBookingSlot(Booking booking, Event event) throws SQLException {
+        if (booking == null || event == null || booking.getId() <= 0 || booking.getVenueId() <= 0) {
+            return false;
+        }
+        if (event.getEventDate() == null || event.getStartTime() == null || event.getEndTime() == null
+                || !event.getStartTime().isBefore(event.getEndTime())
+                || event.getEventDate().isBefore(LocalDate.now())) {
+            return false;
+        }
+        try (Connection connection = connectionSupplier.get()) {
+            connection.setAutoCommit(false);
+            try {
+                Venue venue = getVenueForUpdate(connection, booking.getVenueId());
+                if (venue == null || !venue.isAvailable()) {
+                    connection.rollback();
+                    return false;
+                }
+                if (event.getExpectedGuests() <= 0 || event.getExpectedGuests() > venue.getMaxCapacity()) {
+                    connection.rollback();
+                    return false;
+                }
+                if (new VenueBlackoutDAO().isBlackedOut(booking.getVenueId(), event.getEventDate())
+                        || hasConflict(connection, booking.getVenueId(), event.getEventDate(), event.getStartTime(), event.getEndTime(), booking.getId())) {
+                    connection.rollback();
+                    return false;
+                }
+
+                String eventSql = "UPDATE events SET name = ?, description = ?, event_type = ?, event_date = ?, start_time = ?, end_time = ?, expected_guests = ? WHERE id = ? AND organizer_id = ?";
+                try (PreparedStatement stmt = connection.prepareStatement(eventSql)) {
+                    stmt.setString(1, event.getName());
+                    stmt.setString(2, event.getDescription());
+                    stmt.setString(3, event.getEventType());
+                    stmt.setDate(4, Date.valueOf(event.getEventDate()));
+                    stmt.setTime(5, Time.valueOf(event.getStartTime()));
+                    stmt.setTime(6, Time.valueOf(event.getEndTime()));
+                    stmt.setInt(7, event.getExpectedGuests());
+                    stmt.setInt(8, event.getId());
+                    stmt.setInt(9, booking.getCustomerId());
+                    if (stmt.executeUpdate() != 1) {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                BigDecimal gross = calculateTotalAmount(venue.getHourlyRate(), event.getStartTime(), event.getEndTime());
+                BigDecimal discount = booking.getDiscountAmount() == null ? BigDecimal.ZERO : booking.getDiscountAmount();
+                if (discount.compareTo(gross) >= 0) {
+                    discount = BigDecimal.ZERO;
+                }
+                BigDecimal total = gross.subtract(discount);
+
+                String bookingSql = "UPDATE bookings SET booking_date = ?, total_amount = ?, discount_amount = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'PENDING'";
+                try (PreparedStatement stmt = connection.prepareStatement(bookingSql)) {
+                    stmt.setDate(1, Date.valueOf(event.getEventDate()));
+                    stmt.setBigDecimal(2, total);
+                    stmt.setBigDecimal(3, discount);
+                    stmt.setInt(4, booking.getId());
+                    if (stmt.executeUpdate() != 1) {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                String billSql = "UPDATE bills SET subtotal = ?, balance_due = GREATEST(0, ? - advance_paid) WHERE booking_id = ?";
+                try (PreparedStatement stmt = connection.prepareStatement(billSql)) {
+                    stmt.setBigDecimal(1, total);
+                    stmt.setBigDecimal(2, total);
+                    stmt.setInt(3, booking.getId());
+                    stmt.executeUpdate();
+                }
+
+                booking.setBookingDate(event.getEventDate());
+                booking.setTotalAmount(total);
+                booking.setDiscountAmount(discount);
+                connection.commit();
+                return true;
+            } catch (SQLException exception) {
+                connection.rollback();
+                throw exception;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        }
+    }
+
+    public List<BookingExportRow> getAllBookingsForExport() {
+        String sql = "SELECT b.booking_number, b.booking_date, COALESCE(v.name, '') AS venue_name, COALESCE(c.full_name, '') AS customer_name, b.status, b.total_amount, b.discount_amount "
+                + "FROM bookings b LEFT JOIN venues v ON v.id = b.venue_id LEFT JOIN customer_users c ON c.id = b.customer_id ORDER BY b.booking_date DESC";
+        List<BookingExportRow> rows = new ArrayList<>();
+        try (Connection conn = connectionSupplier.get();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                Date dt = rs.getDate("booking_date");
+                rows.add(new BookingExportRow(
+                        rs.getString("booking_number"),
+                        dt == null ? null : dt.toLocalDate(),
+                        rs.getString("venue_name"),
+                        rs.getString("customer_name"),
+                        rs.getString("status"),
+                        rs.getBigDecimal("total_amount"),
+                        rs.getBigDecimal("discount_amount")));
+            }
+        } catch (SQLException exception) {
+            return rows;
+        }
+        return rows;
+    }
+
+    private boolean redeemPromoInTransaction(Connection connection, int promoId) throws SQLException {
+        String sql = "UPDATE promocodes SET used_count = used_count + 1 WHERE id = ? AND active = TRUE AND used_count < max_uses";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, promoId);
+            return stmt.executeUpdate() == 1;
+        }
+    }
+
     public boolean isVenueAvailable(int venueId, LocalDate bookingDate, LocalTime startTime, LocalTime endTime, Integer ignoredBookingId) {
         if (new VenueBlackoutDAO().isBlackedOut(venueId, bookingDate)) {
             return false;
         }
-        try (Connection connection = DBUtil.getConnection()) {
+        try (Connection connection = connectionSupplier.get()) {
             return !hasConflict(connection, venueId, bookingDate, startTime, endTime, ignoredBookingId);
         } catch (SQLException exception) {
             return false;
@@ -180,7 +325,7 @@ public class BookingDAO {
     }
 
     public boolean approveBooking(int bookingId) throws SQLException {
-        try (Connection connection = DBUtil.getConnection()) {
+        try (Connection connection = connectionSupplier.get()) {
             connection.setAutoCommit(false);
             try {
                 String sql = "SELECT b.venue_id, b.booking_date, e.start_time, e.end_time FROM bookings b JOIN events e ON e.id = b.event_id WHERE b.id = ? AND b.status = 'PENDING' FOR UPDATE";

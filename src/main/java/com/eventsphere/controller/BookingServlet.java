@@ -103,7 +103,7 @@ public class BookingServlet extends HttpServlet {
                 fail(request, response, venue, event, "This venue is not available for the selected date and time.");
                 return;
             }
-            afterSuccess(promo, booking, event);
+            afterSuccess(booking, event, true);
         } catch (SQLException exception) {
             getServletContext().log("Booking creation failed", exception);
             fail(request, response, venue, event, "Something went wrong. Please try again later.");
@@ -147,7 +147,7 @@ public class BookingServlet extends HttpServlet {
             try {
                 if (bookingDAO.createPendingBooking(event, booking)) {
                     created++;
-                    afterSuccess(venuePromo, booking, event);
+                    afterSuccess(booking, event, false);
                     if (venuePromo != null) {
                         venuePromo.setUsedCount(venuePromo.getUsedCount() + 1);
                     }
@@ -189,14 +189,13 @@ public class BookingServlet extends HttpServlet {
         return booking;
     }
 
-    private void afterSuccess(PromoCode promo, Booking booking, Event event) {
-        if (promo != null) {
-            promoDAO.redeem(promo.getId());
-        }
+    private void afterSuccess(Booking booking, Event event, boolean notifyAdmins) {
         notificationDAO.create(booking.getCustomerId(), "CUSTOMER", "Booking submitted",
                 event.getName() + " (" + booking.getBookingNumber() + ") is awaiting approval.",
                 "/customer/dashboard.jsp");
-        notifyAdminsForApproval(booking, event);
+        if (notifyAdmins) {
+            notifyAdminsForApproval(booking, event);
+        }
     }
 
     private void notifyAdminsForApproval(Booking booking, Event event) {
