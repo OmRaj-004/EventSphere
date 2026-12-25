@@ -1,8 +1,8 @@
 {
   "pom.xml": {
-    "mtime": 1796561210.913199,
-    "seen": 1797429788.8688262,
-    "ast_hash": "e6838a74500fa1b18901c7f00d920c04",
+    "mtime": 1798222472.0048184,
+    "seen": 1798223325.6010706,
+    "ast_hash": "8ab5256c2fa60c48cbc0eda3f3b74a6f",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/AdminAdminServlet.java": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/AdminExportServlet.java": {
-    "mtime": 1796560478.6134381,
-    "seen": 1797429788.8688514,
-    "ast_hash": "3ff583c1a0a7bee59f4bc38740083d18",
+    "mtime": 1797614407.2146904,
+    "seen": 1798223325.6027071,
+    "ast_hash": "87df9438e0920442789216668ad45feb",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/AdminFeedbackServlet.java": {
@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/BillServlet.java": {
-    "mtime": 1791797472.1420734,
-    "seen": 1797429788.8688653,
-    "ast_hash": "87a1276dbf81eda46170700a2a512e60",
+    "mtime": 1797614418.4010239,
+    "seen": 1798223325.604611,
+    "ast_hash": "6a05dbb6725d11b93983a61f20451d46",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/BlackoutServlet.java": {
@@ -72,15 +72,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/BookingEditServlet.java": {
-    "mtime": 1795892847.9149008,
-    "seen": 1797429788.868873,
-    "ast_hash": "8ecf2ee74ec57a05436571a61ef2cf6e",
+    "mtime": 1798222471.8908844,
+    "seen": 1798223325.6056244,
+    "ast_hash": "9a2486a1ecb5c9ed0b6b682b6769269a",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/BookingServlet.java": {
-    "mtime": 1795892858.7815757,
-    "seen": 1797429788.8688755,
-    "ast_hash": "1184bda7e84e07bf357ee9180991bad5",
+    "mtime": 1798222471.9580183,
+    "seen": 1798223325.605631,
+    "ast_hash": "40cd75f153e65703c491b7ee0cf623cf",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/CustomerBookingServlet.java": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/PdfBillServlet.java": {
-    "mtime": 1791797472.1420734,
-    "seen": 1797429788.8688855,
-    "ast_hash": "f56b861f71fc0d80559c14712ee9ab82",
+    "mtime": 1797614418.5772157,
+    "seen": 1798223325.607184,
+    "ast_hash": "51315a5f447bc116b09a01b2a9238b70",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/controller/VenueHotspotManageServlet.java": {
@@ -132,15 +132,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/dao/BillDAO.java": {
-    "mtime": 1791797437.881054,
-    "seen": 1797429788.868899,
-    "ast_hash": "de047ce24faa6c3737df06e52f22820d",
+    "mtime": 1797614407.147881,
+    "seen": 1798223325.609105,
+    "ast_hash": "8a91d8ae99e2124a96605355befd0f7f",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/dao/BookingDAO.java": {
-    "mtime": 1796560609.0430741,
-    "seen": 1797429788.8689015,
-    "ast_hash": "877099d58eee7d57376a3f621fc8e33e",
+    "mtime": 1797614512.4886076,
+    "seen": 1798223325.6091142,
+    "ast_hash": "e470a88f922b7532c9e227acca72c4f6",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/dao/EventDAO.java": {
@@ -156,15 +156,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/dao/FeedbackDAO.java": {
-    "mtime": 1791797437.881054,
-    "seen": 1797429788.8689096,
-    "ast_hash": "263c3c329b3eb99e393de86f3a100c25",
+    "mtime": 1798221896.240022,
+    "seen": 1798223325.6100347,
+    "ast_hash": "9f0657966d0c00ff5ebc103662a6907d",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/dao/LoginTokenDAO.java": {
-    "mtime": 1791797437.8967135,
-    "seen": 1797429788.8689122,
-    "ast_hash": "998dba4bc5b0d19537b402b8fd92418f",
+    "mtime": 1798222817.0559545,
+    "seen": 1798223325.610043,
+    "ast_hash": "dd2e440b5ef86715ff54d846dcdd2aad",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/dao/NotificationDAO.java": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/filter/AdminFilter.java": {
-    "mtime": 1795805277.9259703,
-    "seen": 1797429788.8689344,
-    "ast_hash": "c96a911568cc6a05006b0b4760b7b14b",
+    "mtime": 1798222817.190184,
+    "seen": 1798223325.6149397,
+    "ast_hash": "8108cf355a93d79e6bfe16182de51157",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/filter/AuthSecurityFilter.java": {
@@ -227,34 +227,28 @@
     "ast_hash": "cfebdda26044f2079c16587418f390d9",
     "semantic_hash": ""
   },
-  "src/main/java/com/eventsphere/filter/AuthenticationFilter.java": {
-    "mtime": 1795805246.3941061,
-    "seen": 1797429788.8689392,
-    "ast_hash": "33b774a5329e01db1e18fc84b09de2ca",
-    "semantic_hash": ""
-  },
   "src/main/java/com/eventsphere/filter/CsrfFilter.java": {
-    "mtime": 1796798723.4754755,
-    "seen": 1797429788.8689418,
-    "ast_hash": "73215f685f99154177c441623af0945b",
+    "mtime": 1797614367.076735,
+    "seen": 1798223325.6155126,
+    "ast_hash": "41f1a012738061490787275a5d236dc2",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/filter/CustomerFilter.java": {
-    "mtime": 1795805302.3607044,
-    "seen": 1797429788.8689442,
-    "ast_hash": "32e13542e0e6f022120d43099437df93",
+    "mtime": 1798222817.252571,
+    "seen": 1798223325.6155212,
+    "ast_hash": "107de9756ad22d9cea85f4c84567c3b8",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/filter/HostFilter.java": {
-    "mtime": 1795805324.8505883,
-    "seen": 1797429788.8689468,
-    "ast_hash": "430f6d4b516deba31922535128b8aecc",
+    "mtime": 1798222817.4401531,
+    "seen": 1798223325.6155279,
+    "ast_hash": "b1a0a7763d8dc9ee90022109d83084b3",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/filter/RememberMeFilter.java": {
-    "mtime": 1796561301.1496384,
-    "seen": 1797429788.868949,
-    "ast_hash": "77cc307f0f94687377b5ca40cbace8ad",
+    "mtime": 1798222817.120799,
+    "seen": 1798223325.615534,
+    "ast_hash": "5cd92e2f59195d5b9a1e916670645809",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/model/AuditLog.java": {
@@ -474,9 +468,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/security/SecurityInitializer.java": {
-    "mtime": 1795806871.103472,
-    "seen": 1797429788.8690517,
-    "ast_hash": "48dd21bfb31f8792dc17294e60c052a1",
+    "mtime": 1798221904.252999,
+    "seen": 1798223325.636912,
+    "ast_hash": "bc639fa5d2cc9ba1f5b032975d56c5b4",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/security/SessionSecurity.java": {
@@ -534,15 +528,15 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/servlet/LoginServlet.java": {
-    "mtime": 1795806096.278662,
-    "seen": 1797429788.8690803,
-    "ast_hash": "4606e779599e26882d1bedcead7a34b1",
+    "mtime": 1798221896.9288738,
+    "seen": 1798223325.641924,
+    "ast_hash": "7110dd1e66bcb2872fa83798c7bad4c8",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/servlet/LogoutServlet.java": {
-    "mtime": 1795805470.5595095,
-    "seen": 1797429788.869083,
-    "ast_hash": "abe5af9fa430378c651dfa8054ed3816",
+    "mtime": 1798221897.070719,
+    "seen": 1798223325.6419322,
+    "ast_hash": "8a60325b27c129bfef3b498b092606ee",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/servlet/NotificationServlet.java": {
@@ -582,9 +576,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/util/DBUtil.java": {
-    "mtime": 1791797395.698037,
-    "seen": 1797429788.869101,
-    "ast_hash": "afd35f1e6c6b0fabbf7f52f137d7fafe",
+    "mtime": 1798221904.2083805,
+    "seen": 1798223325.6448047,
+    "ast_hash": "2189428552074d334f81f7f2091c5970",
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/util/EscapeUtil.java": {
@@ -612,9 +606,9 @@
     "semantic_hash": ""
   },
   "src/main/java/com/eventsphere/util/UploadUtil.java": {
-    "mtime": 1796798991.827146,
-    "seen": 1797429788.8691137,
-    "ast_hash": "2c692fa489e0ab25281b9a9aac858c12",
+    "mtime": 1798221896.776833,
+    "seen": 1798223325.6482508,
+    "ast_hash": "ff30e429995f49a8b39a4a890fa1d973",
     "semantic_hash": ""
   },
   "src/main/webapp/css/style.css": {
@@ -666,9 +660,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796815775.230658,
-    "seen": 1797429788.869136,
-    "ast_hash": "5506a603f657d4d2e0ae8f319304fbee",
+    "mtime": 1798222369.700117,
+    "seen": 1798223325.6534405,
+    "ast_hash": "f67762af764baf5f9374b7b3e3088283",
     "semantic_hash": ""
   },
   "SETUP_GUIDE.md": {
@@ -783,6 +777,48 @@
     "mtime": 1791621057.7838707,
     "seen": 1797429788.8691864,
     "ast_hash": "efdf47ef5372a791b0ea8c34d7f7582b",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1798222369.6481006,
+    "seen": 1798223325.6010363,
+    "ast_hash": "cb223d86afa9013ac0ed1240a552b31d",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1798222114.8216288,
+    "seen": 1798223325.6010525,
+    "ast_hash": "2c893c804cfb9b827150ff34f83cbd25",
+    "semantic_hash": ""
+  },
+  "docker/init-db.sh": {
+    "mtime": 1798222115.197635,
+    "seen": 1798223325.6010616,
+    "ast_hash": "a8d8fc334d7de66fab6ee00ac81510fb",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/eventsphere/controller/BillOwnershipTest.java": {
+    "mtime": 1797614439.9584465,
+    "seen": 1798223325.6514194,
+    "ast_hash": "8be6abad61d4b23e572bae5d86261bbf",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/eventsphere/dao/BookingDAOTest.java": {
+    "mtime": 1797614512.6236746,
+    "seen": 1798223325.6514275,
+    "ast_hash": "c68244c4a89837331816483465430cc1",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/eventsphere/filter/CsrfFilterTest.java": {
+    "mtime": 1797614439.6523473,
+    "seen": 1798223325.651434,
+    "ast_hash": "348b4af6e60f04c7ef89f4e6cf25bc67",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/eventsphere/util/SecurityAndUploadTest.java": {
+    "mtime": 1798222036.7430234,
+    "seen": 1798223325.6514404,
+    "ast_hash": "5e0a0d7a1ec6433552661bc1db432627",
     "semantic_hash": ""
   }
 }
