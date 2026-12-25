@@ -152,7 +152,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The app starts on `http://localhost:8080` with PostgreSQL (initialized from `database.sql` and `sql/migrations/V1__auth_security_events.sql`) and Redis.
+The app starts on `http://EventSphere.demo` (with `80:8080` and `8080:8080` mapped) alongside PostgreSQL (initialized from `database.sql` and `sql/migrations/V1__auth_security_events.sql`) and Redis. Add `127.0.0.1 EventSphere.demo` to your hosts file (`C:\Windows\System32\drivers\etc\hosts` on Windows or `/etc/hosts` on Linux/macOS).
 
 ### 2. Build, Test, and Static Analysis
 
@@ -163,19 +163,19 @@ mvn clean test checkstyle:check package
 
 ### 3. Deploy to Tomcat
 
-**Option A: Copy WAR to Tomcat**
+**Option A: Copy WAR to Tomcat (root context)**
 ```bash
-cp target/EventSphere.war $CATALINA_HOME/webapps/
+cp target/EventSphere.war $CATALINA_HOME/webapps/ROOT.war
 ```
 
-Tomcat 11 deployment uses the generated WAR copied into the Tomcat `webapps` directory.
+Tomcat 11 deployment uses the generated WAR copied into the Tomcat `webapps` directory as `ROOT.war` (or configure a `<Host name="EventSphere.demo">` in `server.xml` on port 80).
 Authentication security settings are documented in `docs/SECURITY_CONFIGURATION.md`.
 
 ### 4. Run the Application
 
 Start Tomcat and access the application at:
 ```
-http://localhost:8080/EventSphere
+http://EventSphere.demo
 ```
 
 ## Database Schema
@@ -406,7 +406,7 @@ The application uses the Data Access Object (DAO) pattern:
 - [ ] Tomcat 11 installed and configured
 - [ ] Tomcat environment variables set
 - [ ] WAR deployed to Tomcat
-- [ ] Application accessible at http://localhost:8080/EventSphere
+- [ ] Application accessible at http://EventSphere.demo
 - [ ] Admin account working
 - [ ] Customer registration working
 - [ ] Venues displaying correctly

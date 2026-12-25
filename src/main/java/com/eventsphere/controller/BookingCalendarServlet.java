@@ -75,7 +75,7 @@ public class BookingCalendarServlet extends HttpServlet {
                 + "VERSION:2.0\r\n"
                 + "PRODID:-//EventSphere//Booking Calendar//EN\r\n"
                 + "BEGIN:VEVENT\r\n"
-                + "UID:" + booking.getBookingNumber() + "@eventsphere.local\r\n"
+                + "UID:" + booking.getBookingNumber() + "@eventsphere.demo\r\n"
                 + "DTSTAMP:" + LocalDateTime.now().format(ICS_FORMAT) + "\r\n"
                 + "DTSTART:" + start.format(ICS_FORMAT) + "\r\n"
                 + "DTEND:" + end.format(ICS_FORMAT) + "\r\n"

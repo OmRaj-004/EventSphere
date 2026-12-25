@@ -183,15 +183,15 @@ copy target\EventSphere.war "%CATALINA_HOME%\webapps\"
 
 **Option B: Windows service redeploy (this machine)**
 ```powershell
-Copy-Item ".\target\EventSphere.war" "C:\Program Files\Apache Software Foundation\Tomcat 11.0\webapps\EventSphere.war" -Force
+Copy-Item ".\target\EventSphere.war" "C:\Program Files\Apache Software Foundation\Tomcat 11.0\webapps\ROOT.war" -Force
 Restart-Service -Name "Tomcat11" -Force
 ```
 
 ### 5.3 Verify Deployment
 
-Open browser and navigate to:
+Add `127.0.0.1 EventSphere.demo` to `C:\Windows\System32\drivers\etc\hosts`, open a browser, and navigate to:
 ```
-http://localhost:8080/EventSphere
+http://EventSphere.demo
 ```
 
 You should see the EventSphere homepage.
@@ -200,7 +200,7 @@ You should see the EventSphere homepage.
 
 ### 6.1 Admin Login
 
-Navigate to: `http://localhost:8080/EventSphere/login`
+Navigate to: `http://EventSphere.demo/login`
 
 **Credentials:**
 - Email: `admin@eventsphere.com`
@@ -271,7 +271,7 @@ mvn clean package
    taskkill /F /PID <PID>
    ```
 
-### Issue: Application Not Accessible at localhost:8080/EventSphere
+### Issue: Application Not Accessible at http://EventSphere.demo
 
 **Solutions:**
 1. Check Tomcat logs (`C:\Program Files\Apache Software Foundation\Tomcat 11.0\logs\`

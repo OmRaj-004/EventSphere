@@ -16,9 +16,9 @@ This guide covers end-to-end manual and HTTP testing for every feature, user rol
 2. **Build & Deploy to Tomcat 11:**
    ```powershell
    mvn clean package
-   Copy-Item target\EventSphere.war "$env:CATALINA_HOME\webapps\EventSphere.war" -Force
+   Copy-Item target\EventSphere.war "$env:CATALINA_HOME\webapps\ROOT.war" -Force
    ```
-   Start/restart Tomcat and open `http://localhost:8080/EventSphere/`.
+   Start/restart Tomcat and open `http://EventSphere.demo/`.
 3. **Seeded Test Accounts (`database.sql`):**
    * **Admin:** `admin@eventsphere.com` / `Admin@141#233`
    * **Customer:** `john@example.com` / `password` (and `jane@example.com` / `password`)
