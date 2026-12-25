@@ -69,6 +69,14 @@ public class DBUtil {
         return value == null || value.isBlank() ? defaultValue : value;
     }
 
+    public static void shutdown() {
+        HikariDataSource ds = DATA_SOURCE;
+        DATA_SOURCE = null;
+        if (ds != null && !ds.isClosed()) {
+            ds.close();
+        }
+    }
+
     public static void closeConnection(Connection conn) {
         if (conn != null) {
             try {

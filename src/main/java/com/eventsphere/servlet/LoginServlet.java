@@ -98,6 +98,8 @@ public class LoginServlet extends HttpServlet {
         if (new LoginTokenDAO().create(user.getId(), user.getRole(), TokenUtil.sha256(rawToken), expires)) {
             Cookie cookie = new Cookie("remember_me", user.getRole() + ":" + rawToken);
             cookie.setHttpOnly(true);
+            cookie.setSecure(AuthSecurityConfig.instance().profile() == AuthSecurityConfig.Profile.PROD
+                    || "https".equalsIgnoreCase(request.getScheme()));
             cookie.setPath(request.getContextPath().isEmpty() ? "/" : request.getContextPath());
             cookie.setMaxAge(30 * 24 * 60 * 60);
             response.addCookie(cookie);

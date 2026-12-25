@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*,com.eventsphere.dao.*,com.eventsphere.util.EscapeUtil" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -87,11 +87,11 @@ final int BK_SIZE = 15;
             </div>
             <% if (okMsg != null) { %>
                 <div class="bk-toast bk-toast-success" id="flashToast">
-                    <%= okMsg %>
+                    <%= com.eventsphere.util.EscapeUtil.e(okMsg) %>
                 </div>
             <% } else if (errMsg != null) { %>
                 <div class="bk-toast bk-toast-error" id="flashToast">
-                    <%= errMsg %>
+                    <%= com.eventsphere.util.EscapeUtil.e(errMsg) %>
                 </div>
             <% } %>
             <section class="bk-stats">

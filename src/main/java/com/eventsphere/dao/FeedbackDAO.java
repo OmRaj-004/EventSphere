@@ -46,9 +46,14 @@ public class FeedbackDAO {
                         insert.executeUpdate();
                     }
                 }
+                conn.commit();
+                return true;
+            } catch (SQLException exception) {
+                conn.rollback();
+                return false;
+            } finally {
+                conn.setAutoCommit(true);
             }
-            conn.commit();
-            return true;
         } catch (SQLException exception) {
             return false;
         }

@@ -48,20 +48,63 @@ public class LoginTokenDAO {
                 }
                 int userId = rs.getInt("user_id");
                 String role = rs.getString("user_role");
-                UserDAO userDAO = new UserDAO();
-                User user;
-                if ("ADMIN".equals(role)) {
-                    user = userDAO.getAdminById(userId);
-                } else if ("HOST".equals(role)) {
-                    user = userDAO.getHostById(userId);
-                } else {
-                    user = userDAO.getCustomerById(userId);
-                }
+                User user = loadUserByRole(userId, role);
                 return user == null ? null : new RememberedLogin(user);
             }
         } catch (SQLException exception) {
             return null;
         }
+    }
+
+    /**
+     * Atomically consumes a remember-me token and rotates its stored hash and expiry.
+     */
+    public RememberedLogin rotateAndConsume(String oldTokenHash, String newTokenHash, LocalDateTime newExpiresAt) {
+        String selectSql = "SELECT id, user_id, user_role FROM login_tokens "
+                + "WHERE token_hash = ? AND expires_at > CURRENT_TIMESTAMP FOR UPDATE";
+        String updateSql = "UPDATE login_tokens SET token_hash = ?, expires_at = ? WHERE id = ?";
+        try (Connection conn = DBUtil.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement select = conn.prepareStatement(selectSql)) {
+                select.setString(1, oldTokenHash);
+                try (ResultSet rs = select.executeQuery()) {
+                    if (!rs.next()) {
+                        conn.rollback();
+                        return null;
+                    }
+                    int tokenId = rs.getInt("id");
+                    int userId = rs.getInt("user_id");
+                    String role = rs.getString("user_role");
+                    try (PreparedStatement update = conn.prepareStatement(updateSql)) {
+                        update.setString(1, newTokenHash);
+                        update.setTimestamp(2, Timestamp.valueOf(newExpiresAt));
+                        update.setInt(3, tokenId);
+                        update.executeUpdate();
+                    }
+                    conn.commit();
+                    User user = loadUserByRole(userId, role);
+                    return user == null ? null : new RememberedLogin(user);
+                }
+            } catch (SQLException exception) {
+                conn.rollback();
+                return null;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException exception) {
+            return null;
+        }
+    }
+
+    private static User loadUserByRole(int userId, String role) {
+        UserDAO userDAO = new UserDAO();
+        if ("ADMIN".equals(role)) {
+            return userDAO.getAdminById(userId);
+        }
+        if ("HOST".equals(role)) {
+            return userDAO.getHostById(userId);
+        }
+        return userDAO.getCustomerById(userId);
     }
 
     public boolean deleteByHash(String tokenHash) {

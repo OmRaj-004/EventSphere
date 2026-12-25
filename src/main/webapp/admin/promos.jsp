@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*,com.eventsphere.dao.*" %>
 <%
     if (!"ADMIN".equals(session.getAttribute("userRole"))) { response.sendError(403);
@@ -63,11 +63,11 @@ PromoDAO promoDAO = new PromoDAO();
             </div>
             <% if (okMsg != null) { %>
                 <div class="bk-toast bk-toast-success">
-                    <%= okMsg %>
+                    <%= com.eventsphere.util.EscapeUtil.e(okMsg) %>
                 </div>
             <% } else if (errMsg != null) { %>
                 <div class="bk-toast bk-toast-error">
-                    <%= errMsg %>
+                    <%= com.eventsphere.util.EscapeUtil.e(errMsg) %>
                 </div>
             <% } %>
             <div class="bk-grid-2">

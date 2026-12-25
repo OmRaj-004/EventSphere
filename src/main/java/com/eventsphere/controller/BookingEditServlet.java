@@ -128,8 +128,12 @@ public class BookingEditServlet extends HttpServlet {
         event.setName(trim(request.getParameter("eventName")));
         event.setEventType(trim(request.getParameter("eventType")));
         event.setDescription(trim(request.getParameter("notes")));
-        if (event.getName() == null || event.getName().length() < 2 || event.getName().length() > 150) return "Enter a valid event name.";
-        if (event.getEventType() == null || event.getEventType().isBlank()) return "Select an event type.";
+        if (event.getName() == null || event.getName().length() < 2 || event.getName().length() > 150) {
+            return "Enter a valid event name.";
+        }
+        if (event.getEventType() == null || event.getEventType().isBlank()) {
+            return "Select an event type.";
+        }
         try {
             event.setEventDate(LocalDate.parse(request.getParameter("bookingDate")));
             event.setStartTime(LocalTime.parse(request.getParameter("startTime")));
@@ -137,15 +141,23 @@ public class BookingEditServlet extends HttpServlet {
         } catch (DateTimeParseException | NullPointerException exception) {
             return "Enter a valid booking date and time.";
         }
-        if (event.getEventDate().isBefore(LocalDate.now())) return "Please select a future booking date.";
-        if (!event.getStartTime().isBefore(event.getEndTime())) return "Start time must be before end time.";
+        if (event.getEventDate().isBefore(LocalDate.now())) {
+            return "Please select a future booking date.";
+        }
+        if (!event.getStartTime().isBefore(event.getEndTime())) {
+            return "Start time must be before end time.";
+        }
         try {
             event.setExpectedGuests(Integer.parseInt(request.getParameter("expectedGuests")));
         } catch (NumberFormatException exception) {
             return "Expected guests must be a positive number.";
         }
-        if (event.getExpectedGuests() <= 0) return "Expected guests must be greater than zero.";
-        if (event.getExpectedGuests() > venue.getMaxCapacity()) return "Expected guests exceed the venue capacity.";
+        if (event.getExpectedGuests() <= 0) {
+            return "Expected guests must be greater than zero.";
+        }
+        if (event.getExpectedGuests() > venue.getMaxCapacity()) {
+            return "Expected guests exceed the venue capacity.";
+        }
         return null;
     }
 

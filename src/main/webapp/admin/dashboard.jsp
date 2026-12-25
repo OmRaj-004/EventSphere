@@ -121,11 +121,11 @@ List<Venue> allVenues = venueDAO.getAllVenues();
             </div>
             <% if (flashSuccess != null) { %>
                 <div class="toast toast-success" id="flashToast">
-                    <%= flashSuccess %>
+                    <%= com.eventsphere.util.EscapeUtil.e(flashSuccess) %>
                 </div>
             <% } else if (flashError != null) { %>
                 <div class="toast toast-error" id="flashToast">
-                    <%= flashError %>
+                    <%= com.eventsphere.util.EscapeUtil.e(flashError) %>
                 </div>
             <% } %>
             <%
@@ -136,11 +136,11 @@ List<Venue> allVenues = venueDAO.getAllVenues();
                 if (extraSuccess != null) {
             %>
                 <div class="toast toast-success">
-                    <%= extraSuccess %>
+                    <%= com.eventsphere.util.EscapeUtil.e(extraSuccess) %>
                 </div>
             <% } else if (extraError != null) { %>
                 <div class="toast toast-error">
-                    <%= extraError %>
+                    <%= com.eventsphere.util.EscapeUtil.e(extraError) %>
                 </div>
             <% } %>
             <section class="stat-grid">

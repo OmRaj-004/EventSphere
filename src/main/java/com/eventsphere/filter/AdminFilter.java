@@ -21,7 +21,7 @@ public class AdminFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
-        RememberMeFilter.restore(httpRequest);
+        RememberMeFilter.restore(httpRequest, httpResponse);
         if (!SessionSecurity.credentialStillValid(httpRequest)) {
             SessionSecurity.reject(httpRequest, httpResponse);
             return;

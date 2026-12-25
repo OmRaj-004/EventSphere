@@ -7,6 +7,7 @@ import jakarta.servlet.http.Part;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Paths;
 import java.util.UUID;
 
@@ -43,17 +44,46 @@ public final class UploadUtil {
         if (!submitted.toLowerCase().endsWith(".glb")) {
             return null;
         }
-        String uploadDir = context.getRealPath("/models");
+        try (InputStream in = part.getInputStream()) {
+            if (!hasGlbMagicHeader(in)) {
+                return null;
+            }
+        }
+        String uploadDir = resolveUploadDir(context);
         if (uploadDir == null) {
             return null;
         }
         File dir = new File(uploadDir);
-        if (!dir.exists()) {
-            dir.mkdirs();
+        if (!dir.exists() && !dir.mkdirs()) {
+            return null;
         }
         String fileName = prefix + "-" + UUID.randomUUID() + ".glb";
         part.write(new File(dir, fileName).getAbsolutePath());
         return "models/" + fileName;
+    }
+
+    /**
+     * Checks the 4-byte binary glTF ("glTF") magic header at the start of a .glb stream.
+     */
+    public static boolean hasGlbMagicHeader(InputStream in) throws IOException {
+        if (in == null) {
+            return false;
+        }
+        byte[] header = in.readNBytes(4);
+        return header.length == 4
+                && header[0] == 'g'
+                && header[1] == 'l'
+                && header[2] == 'T'
+                && header[3] == 'F';
+    }
+
+    private static String resolveUploadDir(ServletContext context) {
+        String realPath = context.getRealPath("/models");
+        if (realPath != null && !realPath.isBlank()) {
+            return realPath;
+        }
+        String configured = System.getenv("EVENTSPHERE_UPLOAD_DIR");
+        return (configured == null || configured.isBlank()) ? null : configured.trim();
     }
 
     /**

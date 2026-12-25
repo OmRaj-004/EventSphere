@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: eventsphere
+      POSTGRES_USER: ${EVENTSPHERE_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${EVENTSPHERE_DB_PASSWORD:-root}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database.sql:/sql-src/database.sql:ro
+      - ./sql/migrations:/sql-src/migrations:ro
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EVENTSPHERE_DB_USER:-postgres} -d eventsphere"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      EVENTSPHERE_APP_PROFILE: ${EVENTSPHERE_APP_PROFILE:-DEV}
+      EVENTSPHERE_DB_URL: jdbc:postgresql://db:5432/eventsphere
+      EVENTSPHERE_DB_USER: ${EVENTSPHERE_DB_USER:-postgres}
+      EVENTSPHERE_DB_PASSWORD: ${EVENTSPHERE_DB_PASSWORD:-root}
+      EVENTSPHERE_HMAC_SECRET: ${EVENTSPHERE_HMAC_SECRET:-eventsphere-dev-only-hmac-secret-change-me}
+      EVENTSPHERE_REDIS_ENABLED: ${EVENTSPHERE_REDIS_ENABLED:-true}
+      EVENTSPHERE_REDIS_HOST: redis
+      EVENTSPHERE_REDIS_PORT: "6379"
+      EVENTSPHERE_TURNSTILE_MODE: ${EVENTSPHERE_TURNSTILE_MODE:-OFF}
+      EVENTSPHERE_UPLOAD_DIR: /var/eventsphere/models
+    volumes:
+      - uploads:/var/eventsphere/models
+
+volumes:
+  pgdata:
+  uploads:

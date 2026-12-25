@@ -2,7 +2,19 @@
 
 ## Project Overview
 
-EventSphere is a web application for booking and managing event venues. It uses Java 21, Jakarta Servlet 6.1, JSP 4.0, PostgreSQL, and Apache Tomcat 11.
+EventSphere is a web application for booking and managing event venues, built on Java 25, Jakarta Servlet 6.1, JSP 4.0, PostgreSQL, and Apache Tomcat 11.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser (JSP / Vanilla JS / Three.js)"] --> Filters["Servlet Filters\nAuthSecurityFilter · CsrfFilter · RememberMeFilter · Role Filters"]
+    Filters --> Servlets["Servlets & Controllers\nAuth · Venues · Bookings · Billing · Admin/Host"]
+    Servlets --> DAOs["DAOs & DBUtil (HikariCP)"]
+    DAOs --> PG["PostgreSQL"]
+    Filters --> Redis["Redis (Optional Rate-Limit Store)"]
+    Servlets --> Mail["Jakarta Mail (Optional SMTP)"]
+```
 
 ## Technology Stack
 
@@ -23,8 +35,11 @@ EventSphere is a web application for booking and managing event venues. It uses 
 
 ```
 EventSphere/
-├── pom.xml                           # Maven configuration (v1.0.3, Java 21, WAR: EventSphere.war)
-├── database.sql                      # Database schema (13 tables) and sample data
+├── pom.xml                           # Maven configuration (v1.3, Java 25, WAR: EventSphere.war)
+├── Dockerfile                        # Multi-stage Maven + Tomcat 11 image
+├── docker-compose.yml                # Local stack: Tomcat 11, PostgreSQL 17, Redis 7
+├── .env.example                      # Environment variable template
+├── database.sql                      # Database schema and sample data
 ├── README.md                         # This file
 ├── SETUP_GUIDE.md                    # Setup instructions
 ├── PROJECT_SUMMARY.md                # Implementation summary
@@ -119,29 +134,31 @@ psql -U postgres -d eventsphere -f sql/migrations/V3__venue_3d_hotspots.sql
 - Port: `5432`
 
 These can be overridden without code changes via environment variables
-(`DBUtil.java` reads them at startup):
+(`DBUtil.java` reads them at startup; see `.env.example` for the full list):
 
 ```
+EVENTSPHERE_APP_PROFILE=DEV
 EVENTSPHERE_DB_URL=jdbc:postgresql://localhost:5432/eventsphere
 EVENTSPHERE_DB_USER=postgres
 EVENTSPHERE_DB_PASSWORD=root
 ```
 
-Update `DBUtil.java` if your PostgreSQL configuration is different:
+In `PROD` (`EVENTSPHERE_APP_PROFILE=PROD`), `EVENTSPHERE_DB_PASSWORD` and `EVENTSPHERE_HMAC_SECRET` are mandatory and startup/requests fail closed if they are missing.
 
-```java
-private static final String DB_URL = "jdbc:postgresql://your-host:5432/eventsphere";
-private static final String DB_USER = "your-username";
-private static final String DB_PASSWORD = "your-password";
-```
-
-### 2. Build the Project
+### Quick Start with Docker Compose
 
 ```bash
-# Clean and build WAR package
-mvn clean package
+cp .env.example .env
+docker compose up --build
+```
 
-# Build output: target/EventSphere.war
+The app starts on `http://localhost:8080` with PostgreSQL (initialized from `database.sql` and `sql/migrations/V1__auth_security_events.sql`) and Redis.
+
+### 2. Build, Test, and Static Analysis
+
+```bash
+# Run unit tests, Checkstyle lint, and build target/EventSphere.war
+mvn clean test checkstyle:check package
 ```
 
 ### 3. Deploy to Tomcat
@@ -152,12 +169,7 @@ cp target/EventSphere.war $CATALINA_HOME/webapps/
 ```
 
 Tomcat 11 deployment uses the generated WAR copied into the Tomcat `webapps` directory.
-
-> **Deployment scope:** EventSphere is kept as a local development/testing project.
-> Container and cloud-hosting files (`Dockerfile`, `.dockerignore`, `DEPLOY-RENDER.md`,
-> `database-neon.sql`) are intentionally not part of this repository. Use the local
-> PostgreSQL + Tomcat instructions in `SETUP_GUIDE.md` and `database.sql`.
-> Authentication security settings are documented in `docs/SECURITY_CONFIGURATION.md`.
+Authentication security settings are documented in `docs/SECURITY_CONFIGURATION.md`.
 
 ### 4. Run the Application
 
@@ -406,9 +418,9 @@ Maven configuration with dependencies:
 - Jakarta Servlet 6.1.0
 - Jakarta JSP 4.0.0
 - PostgreSQL JDBC 42.7.3
-- BCrypt 0.10.2, HikariCP, Logback, JSTL
-- Jakarta JSON and JSON-B APIs, Jakarta Mail
-- JUnit 5 + Mockito + Testcontainers (test scope)
+- BCrypt 0.10.2, HikariCP 5.1.0, Jedis 5.2.0
+- OpenPDF 1.3.30, Jakarta JSON 2.1.3, Jakarta JSON-B 3.0.0, Jakarta Mail 2.0.3
+- JUnit 5.10.2 (test scope), Maven Checkstyle Plugin 3.6.0
 
 ### web.xml
 Deployment descriptor with:

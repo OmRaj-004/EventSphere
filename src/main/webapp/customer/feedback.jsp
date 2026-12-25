@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ page import="java.util.List,com.eventsphere.model.*,com.eventsphere.dao.*" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -74,11 +74,11 @@ FeedbackDAO feedbackDAO = new FeedbackDAO();
             </div>
             <% if (okMsg != null) { %>
                 <div class="cust-toast cust-toast-success">
-                    <%= okMsg %>
+                    <%= com.eventsphere.util.EscapeUtil.e(okMsg) %>
                 </div>
             <% } else if (errMsg != null) { %>
                 <div class="cust-toast cust-toast-error">
-                    <%= errMsg %>
+                    <%= com.eventsphere.util.EscapeUtil.e(errMsg) %>
                 </div>
             <% } %>
             <% if (myFeedback.isEmpty()) { %>

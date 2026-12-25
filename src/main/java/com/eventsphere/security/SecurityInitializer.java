@@ -79,6 +79,7 @@ public final class SecurityInitializer implements ServletContextListener {
         }
         PasswordVerifier.shared().close();
         SecurityEventLogger.instance().shutdown();
+        com.eventsphere.util.DBUtil.shutdown();
     }
 
     private static JedisPool createPool(AuthSecurityConfig config) {
