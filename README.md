@@ -152,7 +152,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The app starts on `http://EventSphere.demo` (with `80:8080` and `8080:8080` mapped) alongside PostgreSQL (initialized from `database.sql` and `sql/migrations/V1__auth_security_events.sql`) and Redis. Add `127.0.0.1 EventSphere.demo` to your hosts file (`C:\Windows\System32\drivers\etc\hosts` on Windows or `/etc/hosts` on Linux/macOS).
+The app starts on `http://EventSphere.demo:8080` (`8080:8080`, with PostgreSQL on `5433:5432` and Redis on `6379:6379` to avoid clashing with local services). Add `127.0.0.1 EventSphere.demo` to your hosts file (`C:\Windows\System32\drivers\etc\hosts` on Windows or `/etc/hosts` on Linux/macOS).
 
 ### 2. Build, Test, and Static Analysis
 

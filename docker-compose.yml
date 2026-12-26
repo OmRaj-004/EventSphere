@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${EVENTSPHERE_DB_USER:-postgres}
       POSTGRES_PASSWORD: ${EVENTSPHERE_DB_PASSWORD:-root}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./database.sql:/sql-src/database.sql:ro
@@ -36,11 +36,10 @@ services:
       redis:
         condition: service_healthy
     ports:
-      - "80:8080"
       - "8080:8080"
     environment:
       EVENTSPHERE_APP_PROFILE: ${EVENTSPHERE_APP_PROFILE:-DEV}
-      EVENTSPHERE_APP_URL: ${EVENTSPHERE_APP_URL:-http://EventSphere.demo}
+      EVENTSPHERE_APP_URL: ${EVENTSPHERE_APP_URL:-http://EventSphere.demo:8080}
       EVENTSPHERE_DB_URL: jdbc:postgresql://db:5432/eventsphere
       EVENTSPHERE_DB_USER: ${EVENTSPHERE_DB_USER:-postgres}
       EVENTSPHERE_DB_PASSWORD: ${EVENTSPHERE_DB_PASSWORD:-root}
@@ -52,6 +51,12 @@ services:
       EVENTSPHERE_UPLOAD_DIR: /var/eventsphere/models
     volumes:
       - uploads:/var/eventsphere/models
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
 volumes:
   pgdata:

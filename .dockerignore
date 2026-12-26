@@ -1,0 +1,11 @@
+.git/
+.github/
+.vscode/
+.env
+.env.*
+target/
+graphify-out/
+*.war
+*.log
+.DS_Store
+Thumbs.db
