@@ -1,0 +1,1 @@
+[![Architecture diagram of omraj-004/eventsphere](https://gitdiagram.com/omraj-004/eventsphere/diagram.png)](https://gitdiagram.com/omraj-004/eventsphere?utm_source=readme&utm_medium=picture)
